@@ -22,7 +22,6 @@ import {
   INITIAL_LESSONS,
   INITIAL_GOALS,
   INITIAL_VOCAB_DECKS,
-  INITIAL_ATTENDANCE_RECORDS,
 } from './data/mockData';
 import { INITIAL_LESSON_GRADING_DATA } from './data/lessonGradingData';
 import { Header } from './components/Header';
@@ -396,15 +395,38 @@ useEffect(() => {
 
   const [attendanceRecords, setAttendanceRecords] = useState<
     Record<string, Record<string, AttendanceStatus>>
-  >(() =>
-    readStorage<Record<string, Record<string, AttendanceStatus>>>(
-      'lms_attendance',
-      INITIAL_ATTENDANCE_RECORDS as Record<
-        string,
-        Record<string, AttendanceStatus>
-      >
-    )
-  );
+  >({});
+
+  // Supabase is the source of truth. Keep the old lms_attendance key untouched
+  // so attendance recorded only on localhost can be recovered separately.
+  useEffect(() => {
+    if (!currentUser?.supabaseId || !accounts.length || !sessions.length) return;
+    let active = true;
+    const loadAttendance = async () => {
+      const lessonIds = sessions.map((session) => session.id)
+        .filter((id) => /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(id));
+      if (!lessonIds.length) return;
+      const { data, error } = await supabase.from('attendance')
+        .select('lesson_id, student_id, status')
+        .in('lesson_id', lessonIds);
+      if (error) {
+        console.error('Không thể tải điểm danh:', error);
+        return;
+      }
+      if (!active) return;
+      const accountByUuid = new Map(accounts.filter((account) => account.supabaseId)
+        .map((account) => [account.supabaseId, account.id]));
+      const next: Record<string, Record<string, AttendanceStatus>> = {};
+      for (const row of data || []) {
+        const studentId = accountByUuid.get(row.student_id);
+        if (!studentId || !['PRESENT', 'LATE', 'EXCUSED', 'UNEXCUSED'].includes(row.status)) continue;
+        (next[studentId] ??= {})[row.lesson_id] = row.status as AttendanceStatus;
+      }
+      setAttendanceRecords(next);
+    };
+    void loadAttendance();
+    return () => { active = false; };
+  }, [currentUser?.supabaseId, accounts, sessions]);
 
   // Lesson grading & submissions shared state (lms_submissions)
   const [lessonsData, setLessonsData] = useState<LessonGradingItem[]>(() =>
@@ -683,14 +705,6 @@ const handleDeleteAttendance = async (
     }
   }, [lessonsData]);
 
-
-  React.useEffect(() => {
-    try {
-      localStorage.setItem('lms_attendance', JSON.stringify(attendanceRecords));
-    } catch (e) {
-      console.warn(e);
-    }
-  }, [attendanceRecords]);
 
   React.useEffect(() => {
     try {
