@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-container":"#3e5980","tertiary-fixed":"#89f5e7","on-tertiary-fixed":"#00201d","secondary-fixed-dim":"#adc8f5","background":"#f8f9ff","surface-container-high":"#dce9ff","surface-variant":"#d3e4fe","primary-container":"#0f2b48","inverse-surface":"#213145","on-tertiary-fixed-variant":"#005049","surface-dim":"#cbdbf5","inverse-primary":"#afc8ed","outline-variant":"#c4c6ce","error":"#ba1a1a","on-error":"#ffffff","inverse-on-surface":"#eaf1ff","on-surface":"#0b1c30","secondary-container":"#b5d0fd","surface-tint":"#476080","on-primary":"#ffffff","error-container":"#ffdad6","primary":"#00162d","on-primary-fixed":"#001c37","on-error-container":"#93000a","surface-container":"#e5eeff","surface":"#f8f9ff","on-secondary-fixed":"#001c3b","on-background":"#0b1c30","on-secondary":"#ffffff","secondary":"#455f87","on-primary-fixed-variant":"#2f4867","on-tertiary-container":"#29a195","surface-container-low":"#eff4ff","tertiary-fixed-dim":"#6bd8cb","primary-fixed":"#d2e4ff","on-tertiary":"#ffffff","surface-container-lowest":"#ffffff","surface-container-highest":"#d3e4fe","on-surface-variant":"#43474d","secondary-fixed":"#d5e3ff","on-secondary-fixed-variant":"#2d486d","tertiary-container":"#00302b","outline":"#74777e","primary-fixed-dim":"#afc8ed","on-primary-container":"#7a93b5","tertiary":"#001916","surface-bright":"#f8f9ff"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"gutter":"1.25rem","margin":"1.5rem","space-sm":"0.5rem","space-lg":"1.5rem","space-md":"1rem","space-xs":"0.25rem","space-xl":"2rem"},fontFamily:{"label-md":["Noto Sans"],"label-sm":["Noto Sans"],"headline-lg-mobile":["Inter"],"headline-sm":["Inter"],"display-lg":["Inter"],"pinyin-caption":["Noto Sans"],"hanzi-body":["Noto Sans"],"headline-lg":["Inter"],"body-md":["Noto Sans"],"display-lg-mobile":["Inter"],"headline-md":["Inter"],"hanzi-display":["Noto Sans"],"body-lg":["Noto Sans"]},fontSize:{"label-md":["12px",{lineHeight:"16px",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"500"}],"headline-lg-mobile":["22px",{lineHeight:"30px",fontWeight:"600"}],"headline-sm":["16px",{lineHeight:"24px",fontWeight:"600"}],"display-lg":["36px",{lineHeight:"44px",fontWeight:"700"}],"pinyin-caption":["13px",{lineHeight:"18px",fontWeight:"500"}],"hanzi-body":["20px",{lineHeight:"32px",fontWeight:"400"}],"headline-lg":["28px",{lineHeight:"36px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"display-lg-mobile":["28px",{lineHeight:"36px",fontWeight:"700"}],"headline-md":["20px",{lineHeight:"28px",fontWeight:"600"}],"hanzi-display":["32px",{lineHeight:"40px",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}]}}}};</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm"><img alt="Quỳnh Anh Chinese Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpU4TgaekgubjGSFSx0fVH7ZTqtjyWHmlJNwliCcxtZPuH1tAy4-FNQeP7AjvsGxHARoM8vJfQhr-HSHRpc7PX0rLdo0KBivqJcGrxrXWMZBpPYnRyaG9R7rB-JvKwWQbi3uYFc0wr5FArn6FqBWoEV-DTsKJjYPkX1zLHVaVFrc4ckbI3xKPTYtMrBgZm0_ZCqxHZJ-9hu0u_HGmNHluNw_Kf7hnbxhTi1gW_zyw0tXiwCAu5py8n"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">Quỳnh Anh Chinese</span><span class="font-pinyin-caption text-pinyin-caption text-secondary -mt-1">Cổng học tập Học viên HSK3</span></div></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-sm bg-surface-container-low px-space-md py-1.5 rounded-lg"><span class="material-symbols-outlined text-tertiary-container text-[18px]">verified_user</span><div class="flex flex-col items-start leading-none"><span class="font-label-md text-label-md text-primary font-semibold">Dữ liệu học tập cá nhân</span><span class="font-label-sm text-label-sm text-secondary">Mã HV: HV0001 • Lớp HSK3 Cấp tốc K01</span></div></div><div class="flex items-center gap-space-sm bg-surface-container-low px-space-sm py-1 rounded-xl"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center font-bold text-on-primary text-[14px]">安</div><div class="flex flex-col pr-space-xs"><span class="font-label-md text-label-md text-primary font-semibold leading-tight">Nguyễn Minh An</span><span class="font-label-sm text-label-sm text-secondary">Học viên chính thức</span></div></div><button class="px-space-md py-1.5 rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center gap-1 font-label-md text-label-md" title="Đăng xuất khỏi hệ thống" type="button"><span class="material-symbols-outlined text-[18px]">logout</span><span>Đăng xuất</span></button></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.03)] z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-md overflow-y-auto px-space-sm"><div class="px-space-md pt-space-xs"><p class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Không gian Học viên</p></div><nav class="flex flex-col gap-1" data-active-classes="bg-surface-container-high text-primary font-semibold"><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_tong_quan" href="hoc_vien_tong_quan">Tổng quan (Việc cần làm)</a><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_ho_so" href="hoc_vien_ho_so">Hồ sơ và mục tiêu học tập</a><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_lich_hoc" href="hoc_vien_lich_hoc">Lịch học và tài liệu</a><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_bai_tap" href="hoc_vien_bai_tap">Bài tập của tôi</a><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_ket_qua" href="hoc_vien_ket_qua">Kết quả và nhận xét</a><a aria-current="page" class="px-space-md py-2.5 rounded-lg transition-all bg-surface-container-high text-primary font-semibold" data-path="hoc_vien_phan_hoi" href="hoc_vien_phan_hoi">Phản hồi khó khăn</a><a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all font-body-md text-body-md" data-path="hoc_vien_ke_hoach" href="hoc_vien_ke_hoach">Kế hoạch hỗ trợ của tôi</a></nav></div><div class="px-space-md pt-space-sm bg-surface-container-lowest"><div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-tertiary-container text-[18px]">translate</span><span class="font-label-md text-label-md text-primary font-semibold">HSK 3 Chuẩn 2024</span></div><span class="px-1.5 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded font-bold">B1</span></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-surface min-h-screen px-margin py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm text-secondary">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Kênh Hỗ Trợ Học Vụ 1-1 Chuyên Sâu</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Tháo Gỡ Khó Khăn Học Tập</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Gửi băn khoăn trực tiếp tới Cô Quỳnh Anh và Đội ngũ Trợ giảng. Hỏi càng nhiều, phản xạ càng sắc bén.
+      </p>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">forum</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary">Đã gửi &amp; Giải quyết</span>
+<span class="font-headline-sm text-headline-sm text-primary">2 / 2 <span class="font-body-md text-body-md text-on-tertiary-container font-medium">(100%)</span></span>
+</div>
+</div>
+</div>
+</div>
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary-container via-inverse-surface to-primary p-space-lg text-on-primary shadow-md">
+<div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-space-lg">
+<div class="flex items-start gap-space-md max-w-3xl">
+<div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-tertiary-container text-tertiary-fixed">
+<span class="material-symbols-outlined text-[24px]">psychology_alt</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-md uppercase tracking-wider text-tertiary-fixed">Triết lý học tập Quỳnh Anh Chinese</span>
+<span class="inline-block w-1 h-1 rounded-full bg-secondary-fixed"></span>
+<span class="font-label-sm text-label-sm text-surface-container-high">Không ngại sai - Không giấu dốt</span>
+</div>
+<p class="font-body-lg text-body-lg text-inverse-on-surface">
+            "Số lượng câu hỏi phản ánh mức độ tư duy phản biện và khao khát chuẩn hoá ngữ điệu HSK3. Mỗi thắc mắc được giải đáp là một bước tiến vượt bậc của Nguyễn Minh An."
+          </p>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-space-sm bg-surface-container-lowest/10 backdrop-blur-md px-space-md py-space-sm rounded-xl">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">timer</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-surface-container-high">Thời gian phản hồi</span>
+<span class="font-label-md text-label-md text-on-primary font-semibold">≤ 4 giờ làm việc</span>
+</div>
+</div>
+</div>
+<div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-tertiary-container/40 blur-2xl pointer-events-none"></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<section class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">add_notes</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Tạo Yêu Cầu Hỗ Trợ 1-1</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-1 rounded-md">
+            Mã HV: HV0001
+          </span>
+</div>
+<form class="flex flex-col gap-space-md" id="ticket-form" onsubmit="event.preventDefault(); addNewTicket();">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-primary font-semibold flex items-center justify-between" for="topic-context">
+<span>Ngữ cảnh gắn liền <span class="text-error">*</span></span>
+<span class="font-label-sm text-label-sm text-secondary font-normal">Buổi học / Bài tập / Kỹ năng</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 px-space-md pr-10 bg-surface-container-low text-on-surface rounded font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-all appearance-none cursor-pointer" id="topic-context" required="">
+<option value="Buổi 10: Ngữ pháp Câu chữ 把 (把字句)">Buổi 10: Ngữ pháp Câu chữ 把 (把字句)</option>
+<option value="Bài tập về nhà BT10: Hoàn chỉnh câu chữ 把">Bài tập về nhà BT10: Hoàn chỉnh câu chữ 把</option>
+<option value="Kỹ năng Ngữ âm &amp; Phát âm Pinyin chuẩn">Kỹ năng Ngữ âm &amp; Phát âm Pinyin chuẩn</option>
+<option value="Bài tập đọc hiểu HSK3 Đề số 02">Bài tập đọc hiểu HSK3 Đề số 02</option>
+<option value="Chủ đề hội thoại giao tiếp ứng dụng">Chủ đề hội thoại giao tiếp ứng dụng</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary text-[20px]">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-primary font-semibold" for="ticket-title">
+              Tiêu đề khó khăn <span class="text-error">*</span>
+</label>
+<input class="w-full h-10 px-space-md bg-surface-container-low text-on-surface rounded font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-all placeholder:text-outline-variant" id="ticket-title" placeholder="Ví dụ: Vị trí phó từ hoặc phân biệt trợ từ..." required="" type="text" value="Cách dùng phó từ 已经 trước hay sau câu chữ 把"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-primary font-semibold" for="ticket-desc">
+                Mô tả chi tiết câu hỏi &amp; vướng mắc <span class="text-error">*</span>
+</label>
+<div class="flex items-center gap-1">
+<button class="px-1.5 py-0.5 text-xs bg-surface-container-high rounded text-primary hover:bg-surface-variant font-label-sm text-label-sm" onclick="insertPinyin('ā')" type="button">ā</button>
+<button class="px-1.5 py-0.5 text-xs bg-surface-container-high rounded text-primary hover:bg-surface-variant font-label-sm text-label-sm" onclick="insertPinyin('á')" type="button">á</button>
+<button class="px-1.5 py-0.5 text-xs bg-surface-container-high rounded text-primary hover:bg-surface-variant font-label-sm text-label-sm" onclick="insertPinyin('ǎ')" type="button">ǎ</button>
+<button class="px-1.5 py-0.5 text-xs bg-surface-container-high rounded text-primary hover:bg-surface-variant font-label-sm text-label-sm" onclick="insertPinyin('à')" type="button">à</button>
+</div>
+</div>
+<textarea class="w-full p-space-md bg-surface-container-low text-on-surface rounded font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none transition-all resize-none placeholder:text-outline-variant leading-relaxed" id="ticket-desc" placeholder="Em đang làm câu 4 trong bài tập BT10: '我把作业做完了'. Em muốn nhấn mạnh đã làm xong bằng '已经' thì đặt '我已经把...' hay '我把作业已经做完了'? Nhờ cô giải thích logic giúp em ạ." required="" rows="4">Em đang làm câu 4 trong bài tập BT10: "我把作业做完了". Em muốn nhấn mạnh đã làm xong bằng "已经" thì đặt "我已经把..." hay "我把作业已经做完了"? Nhờ cô giải thích logic giúp em ạ.</textarea>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-semibold">Tệp đính kèm (Ảnh bài tập / Ghi âm ngữ âm)</span>
+<div class="grid grid-cols-2 gap-space-sm">
+<label class="flex flex-col items-center justify-center p-space-md bg-surface-container-low hover:bg-surface-container transition-colors rounded-lg cursor-pointer text-center group">
+<input accept="image/*" class="hidden" onchange="handleFileSelected(this, 'img-label')" type="file"/>
+<span class="material-symbols-outlined text-secondary group-hover:text-primary text-[24px]">add_photo_alternate</span>
+<span class="font-label-sm text-label-sm text-on-surface mt-1 truncate max-w-full" id="img-label">Ảnh chụp sách/vở</span>
+<span class="font-label-sm text-label-sm text-secondary text-[10px]">PNG, JPG tối đa 5MB</span>
+</label>
+<button class="flex flex-col items-center justify-center p-space-md bg-surface-container-low hover:bg-surface-container transition-colors rounded-lg text-center group" id="record-btn" onclick="toggleRecording()" type="button">
+<span class="material-symbols-outlined text-secondary group-hover:text-primary text-[24px]" id="mic-icon">mic</span>
+<span class="font-label-sm text-label-sm text-on-surface mt-1" id="record-label">Ghi âm câu đọc</span>
+<span class="font-label-sm text-label-sm text-secondary text-[10px]" id="record-sub">Nhấn để ghi âm (max 2m)</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-high/60 p-space-sm rounded-lg flex items-center gap-space-sm text-secondary">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0">mark_chat_unread</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+              Cô Quỳnh Anh sẽ xem trực tiếp bài làm BT10 của bạn trong hệ thống khi giải đáp.
+            </p>
+</div>
+<button class="w-full h-11 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-secondary transition-all flex items-center justify-center gap-space-sm shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+<span>Gửi Khó Khăn Tới Cô Quỳnh Anh</span>
+</button>
+</form>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-md flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container-highest flex items-center justify-center font-bold text-primary">
+<img class="w-full h-full object-cover" data-alt="Portrait photo of Master Teacher Quynh Anh wearing modern navy educational blazer, smiling warmly in a professional Hanoi Chinese language studio with books and soft ambient light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlC_15OkBcBDr-C9WqphTnaZp2mVFvOzGQdJ57ZwbBflzkcnGbs5LduycupgXt8ECG0UPZFNj0IcKYa4xyMfZytNVM1PIQnXGGJVGnR18xMeIIB8S1Z_OHCIMXVLhhj7pcaR41wK-2uF8Gid3TKm2tME6eTL9i74wlFaJwqmWOwUycXgWYZAUHhzUHDix8hXC-6esrJ0z-hA8QOp-xx8DNeAhkZXaLPHB2rh8eml7bt3Rd3ISdZa-N"/>
+</div>
+<div class="flex flex-col leading-tight">
+<span class="font-label-md text-label-md text-primary font-semibold">Cô Quỳnh Anh (ThS. Ngôn ngữ Hán)</span>
+<span class="font-label-sm text-label-sm text-secondary">Giảng viên trực tiếp phụ trách lớp HSK3 K01</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container mt-1 font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+            Đang trực tuyến giải đáp
+          </span>
+</div>
+</div>
+</section>
+<section class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">history_edu</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Tiến Trình Xử Lý Các Phản Hồi</h2>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+<button class="px-space-md py-1 rounded-md text-primary bg-surface-container-lowest font-label-sm text-label-sm font-semibold shadow-xs">Tất cả (2)</button>
+<button class="px-space-md py-1 rounded-md text-secondary hover:text-primary font-label-sm text-label-sm">Đã giải quyết (2)</button>
+<button class="px-space-md py-1 rounded-md text-secondary hover:text-primary font-label-sm text-label-sm">Đang hỗ trợ (0)</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-md" id="tickets-container">
+<article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md transition-all hover:shadow-md">
+<div class="flex flex-wrap items-start justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-2 py-0.5 bg-surface-container-high text-primary font-label-sm text-label-sm rounded font-medium">Buổi 08 • Ngữ pháp từ đồng nghĩa</span>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded font-bold">HSK3 - Bài 8</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mt-1">
+                Khác biệt giữa 常常 và 经常 trong giao tiếp thực tế
+              </h3>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-primary">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Đã giải quyết</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm font-semibold text-primary">Câu hỏi của Minh An:</span>
+<span class="font-label-sm text-label-sm">14:15, 18/10/2024</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              "Thưa cô, trong sách giáo trình HSK3 cả hai từ đều dịch là 'thường xuyên'. Khi nào dùng 常常 (chángcháng) và khi nào bắt buộc phải dùng 经常 (jīngcháng) ạ? Trong câu phủ định có được dùng 不常常 không?"
+            </p>
+</div>
+<div class="bg-surface-container-high/40 rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">
+                  QA
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-semibold">Cô Quỳnh Anh phản hồi trực tiếp</span>
+<span class="font-label-sm text-label-sm text-secondary">21:30, 18/10/2024</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span> Giải pháp hoàn chỉnh
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              Chào An! Câu hỏi rất sâu sắc. Ghi nhớ 2 điểm then chốt này nhé:
+              <br/>
+              1. <strong>Dạng phủ định:</strong> Người Trung Quốc dùng <strong>不常 (bù cháng)</strong>, <em>KHÔNG</em> dùng "不常常" hay "不经常".
+              <br/>
+              2. <strong>Từ loại:</strong> 经常 có thể làm định ngữ (vd: 经常的工作 - công việc thường ngày), còn 常常 chỉ làm phó từ đứng trước động từ.
+            </p>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex items-center justify-between gap-space-md shadow-xs">
+<div class="flex items-center gap-space-sm">
+<button class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-secondary transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+</button>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary">Audio giảng giải chi tiết của Cô (01:42)</span>
+<span class="font-label-sm text-label-sm text-secondary">Phát âm &amp; ngữ cảnh ví dụ thực tế</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[18px]">graphic_eq</span>
+<span class="font-label-sm text-label-sm">1.8 MB</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container">thumb_up</span>
+              Học viên đã đánh giá: Rất dễ hiểu • ★★★★★
+            </span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-0.5">
+<span>Xem lại tài liệu liên quan</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md transition-all hover:shadow-md">
+<div class="flex flex-wrap items-start justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-2 py-0.5 bg-surface-container-high text-primary font-label-sm text-label-sm rounded font-medium">Kỹ năng Ngữ âm Pinyin</span>
+<span class="px-2 py-0.5 bg-surface-variant text-primary font-label-sm text-label-sm rounded font-bold">Căn bản HSK1-3</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mt-1">
+                Cách phân biệt âm đầu uốn lưỡi zh/ch/sh và âm đầu răng cưa z/c/s
+              </h3>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-primary">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Đã giải quyết</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm font-semibold text-primary">Câu hỏi kèm tệp ghi âm giọng đọc:</span>
+<span class="font-label-sm text-label-sm">09:10, 12/10/2024</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              "Em hay bị lẫn lộn giữa 'zhīdao' (知道) với 'zīdào', và âm 'chī' (吃) với 'cī'. Khi đọc nhanh em hay bị bẹt lưỡi. Cô nghe giúp em đoạn thu âm em đính kèm với ạ."
+            </p>
+<div class="mt-space-xs flex items-center gap-space-sm bg-surface-container-lowest p-space-xs px-space-sm rounded w-fit">
+<span class="material-symbols-outlined text-[18px] text-secondary">audio_file</span>
+<span class="font-label-sm text-label-sm text-primary">minhan_luyen_am_pinyin_1210.mp3 (00:45)</span>
+</div>
+</div>
+<div class="bg-surface-container-high/40 rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">
+                  QA
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-semibold">Cô Quỳnh Anh phản hồi &amp; Chuyển tiếp học vụ</span>
+<span class="font-label-sm text-label-sm text-secondary">11:45, 12/10/2024</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-secondary-container font-semibold bg-surface-container-lowest px-2 py-0.5 rounded">
+                Kế hoạch can thiệp
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              Cô đã nghe audio. Minh An đặt vị trí đầu lưỡi chưa đủ sâu ở vòm họng ngạc cứng trên đối với nhóm uốn lưỡi (zh/ch/sh). 
+              Cô đã chuyển ngay yêu cầu này sang <strong>Trợ giảng Tuấn Anh</strong> và thiết lập bài luyện chuyên đề riêng cho em.
+            </p>
+<div class="bg-surface-container-lowest p-space-md rounded-lg flex items-center justify-between border-l-4 border-on-tertiary-container shadow-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">assignment_turned_in</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-semibold">Đã đưa vào: Kế hoạch bổ trợ cá nhân số 01</span>
+<span class="font-label-sm text-label-sm text-secondary">3 buổi sửa khẩu hình 1-1 qua Zoom (20 phút/buổi)</span>
+</div>
+</div>
+<a class="px-space-md py-1.5 bg-primary text-on-primary font-label-sm text-label-sm rounded hover:bg-secondary transition-all font-semibold shrink-0" href="hoc_vien_ke_hoach">
+                Xem kế hoạch
+              </a>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-secondary font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container">done_all</span>
+              Đã hoàn thành 3/3 buổi bổ trợ âm uốn lưỡi
+            </span>
+<span class="text-on-surface-variant font-medium">Trạng thái: Hoàn thành mục tiêu</span>
+</div>
+</article>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[26px]">lightbulb</span>
+</div>
+<div class="flex flex-col">
+<h4 class="font-headline-sm text-headline-sm text-primary">Mẹo đặt câu hỏi hiệu quả</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Hãy chụp trang sách hoặc ghi âm câu nói em chưa chắc chắn. Giáo viên sẽ chỉnh sửa khẩu hình và nét bút chính xác hơn 80%.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Cộng đồng HSK3 K01: 24 thành viên</span>
+</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+  function insertPinyin(char) {
+    const descArea = document.getElementById('ticket-desc');
+    if (!descArea) return;
+    const start = descArea.selectionStart;
+    const end = descArea.selectionEnd;
+    const val = descArea.value;
+    descArea.value = val.substring(0, start) + char + val.substring(end);
+    descArea.focus();
+    descArea.selectionStart = descArea.selectionEnd = start + char.length;
+  }
+
+  function handleFileSelected(input, labelId) {
+    if (input.files && input.files[0]) {
+      const label = document.getElementById(labelId);
+      if (label) {
+        label.textContent = input.files[0].name;
+      }
+    }
+  }
+
+  let isRecording = false;
+  let recordTimer = null;
+  let recordSeconds = 0;
+
+  function toggleRecording() {
+    const btn = document.getElementById('record-btn');
+    const label = document.getElementById('record-label');
+    const sub = document.getElementById('record-sub');
+    const icon = document.getElementById('mic-icon');
+
+    if (!isRecording) {
+      isRecording = true;
+      recordSeconds = 0;
+      icon.classList.add('text-error', 'animate-pulse');
+      label.textContent = "Đang ghi âm (00:00)";
+      sub.textContent = "Nhấn để kết thúc";
+      btn.classList.add('bg-error-container');
+
+      recordTimer = setInterval(() => {
+        recordSeconds++;
+        const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+        const secs = String(recordSeconds % 60).padStart(2, '0');
+        label.textContent = `Đang ghi âm (${mins}:${secs})`;
+      }, 1000);
+    } else {
+      isRecording = false;
+      clearInterval(recordTimer);
+      icon.classList.remove('text-error', 'animate-pulse');
+      label.textContent = `Đã ghi âm (${recordSeconds}s)`;
+      sub.textContent = "Nhấn để ghi âm lại";
+      btn.classList.remove('bg-error-container');
+    }
+  }
+
+  function addNewTicket() {
+    const context = document.getElementById('topic-context').value;
+    const title = document.getElementById('ticket-title').value;
+    const desc = document.getElementById('ticket-desc').value;
+    const container = document.getElementById('tickets-container');
+
+    const newArticle = document.createElement('article');
+    newArticle.className = "bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md transition-all hover:shadow-md border-l-4 border-on-secondary-container animate-fade-in";
+    newArticle.innerHTML = `
+      <div class="flex flex-wrap items-start justify-between gap-space-sm pb-space-xs">
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-space-xs">
+            <span class="px-2 py-0.5 bg-surface-container-high text-primary font-label-sm text-label-sm rounded font-medium">${context}</span>
+            <span class="px-2 py-0.5 bg-surface-variant text-on-surface font-label-sm text-label-sm rounded font-bold">Mới gửi</span>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-primary mt-1">
+            ${title}
+          </h3>
+        </div>
+        
+        <div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-container text-on-secondary-container">
+          <span class="material-symbols-outlined text-[16px]">schedule</span>
+          <span class="font-label-sm text-label-sm font-semibold">Đang chờ giáo viên xem</span>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-xs">
+        <div class="flex items-center justify-between text-secondary">
+          <span class="font-label-sm text-label-sm font-semibold text-primary">Câu hỏi vừa gửi:</span>
+          <span class="font-label-sm text-label-sm">Vừa xong</span>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface leading-relaxed">
+          "${desc}"
+        </p>
+      </div>
+
+      <div class="bg-surface-container-high/30 rounded-xl p-space-md flex items-center justify-between">
+        <div class="flex items-center gap-space-sm">
+          <span class="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
+          <span class="font-body-md text-body-md text-on-surface-variant">Yêu cầu đã được chuyển tới thông báo riêng của Cô Quỳnh Anh.</span>
+        </div>
+        <span class="font-label-sm text-label-sm text-secondary font-medium">&le; 4 giờ làm việc</span>
+      </div>
+    `;
+
+    container.insertBefore(newArticle, container.firstChild);
+
+    // Reset Form to clear after submit
+    document.getElementById('ticket-title').value = '';
+    document.getElementById('ticket-desc').value = '';
+    const imgLabel = document.getElementById('img-label');
+    if (imgLabel) imgLabel.textContent = "Ảnh chụp sách/vở";
+    const recLabel = document.getElementById('record-label');
+    if (recLabel) recLabel.textContent = "Ghi âm câu đọc";
+    const recSub = document.getElementById('record-sub');
+    if (recSub) recSub.textContent = "Nhấn để ghi âm (max 2m)";
+  }
+</script></main></div></body></html>

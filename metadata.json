@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Quỳnh Anh Chinese - Cổng Học Tập \u0026 Quản Lý HSK3",
+  "description": "Hệ thống Quản lý Học tập \u0026 Lộ trình HSK3 Chuẩn mực - Cổng thông tin cho Quản lý, Giảng viên Quỳnh Anh và Học viên HSK3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

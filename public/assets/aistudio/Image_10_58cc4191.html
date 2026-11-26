@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-fixed":"#89f5e7","error-container":"#ffdad6","on-tertiary-fixed-variant":"#005049","secondary-container":"#b5d0fd","on-surface":"#0b1c30","on-error-container":"#93000a","tertiary":"#001916","primary-fixed":"#d2e4ff","on-primary":"#ffffff","surface-dim":"#cbdbf5","inverse-primary":"#afc8ed","surface-container":"#e5eeff","on-primary-fixed":"#001c37","outline":"#74777e","primary":"#00162d","inverse-on-surface":"#eaf1ff","inverse-surface":"#213145","surface":"#f8f9ff","surface-container-high":"#dce9ff","on-secondary-container":"#3e5980","on-secondary-fixed-variant":"#2d486d","on-secondary-fixed":"#001c3b","on-tertiary-container":"#29a195","surface-tint":"#476080","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","tertiary-container":"#00302b","surface-variant":"#d3e4fe","primary-container":"#0f2b48","surface-container-low":"#eff4ff","on-surface-variant":"#43474d","on-error":"#ffffff","on-background":"#0b1c30","surface-bright":"#f8f9ff","outline-variant":"#c4c6ce","primary-fixed-dim":"#afc8ed","secondary-fixed-dim":"#adc8f5","on-primary-container":"#7a93b5","secondary-fixed":"#d5e3ff","secondary":"#455f87","background":"#f8f9ff","tertiary-fixed-dim":"#6bd8cb","surface-container-highest":"#d3e4fe","error":"#ba1a1a","on-primary-fixed-variant":"#2f4867","on-secondary":"#ffffff","on-tertiary-fixed":"#00201d"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"space-sm":"0.5rem","space-md":"1rem","space-xl":"2rem","space-lg":"1.5rem","space-xs":"0.25rem",gutter:"1.25rem",margin:"1.5rem"},fontFamily:{"display-lg-mobile":["Inter"],"pinyin-caption":["Noto Sans"],"label-sm":["Noto Sans"],"headline-lg-mobile":["Inter"],"headline-lg":["Inter"],"body-md":["Noto Sans"],"label-md":["Noto Sans"],"hanzi-body":["Noto Sans"],"display-lg":["Inter"],"hanzi-display":["Noto Sans"],"headline-md":["Inter"],"headline-sm":["Inter"],"body-lg":["Noto Sans"]},fontSize:{"display-lg-mobile":["28px",{lineHeight:"36px",fontWeight:"700"}],"pinyin-caption":["13px",{lineHeight:"18px",fontWeight:"500"}],"label-sm":["11px",{lineHeight:"14px",fontWeight:"500"}],"headline-lg-mobile":["22px",{lineHeight:"30px",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",fontWeight:"600"}],"hanzi-body":["20px",{lineHeight:"32px",fontWeight:"400"}],"display-lg":["36px",{lineHeight:"44px",fontWeight:"700"}],"hanzi-display":["32px",{lineHeight:"40px",fontWeight:"500"}],"headline-md":["20px",{lineHeight:"28px",fontWeight:"600"}],"headline-sm":["16px",{lineHeight:"24px",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}]}}}};</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><img alt="Quỳnh Anh Chinese Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpU4TgaekgubjGSFSx0fVH7ZTqtjyWHmlJNwliCcxtZPuH1tAy4-FNQeP7AjvsGxHARoM8vJfQhr-HSHRpc7PX0rLdo0KBivqJcGrxrXWMZBpPYnRyaG9R7rB-JvKwWQbi3uYFc0wr5FArn6FqBWoEV-DTsKJjYPkX1zLHVaVFrc4ckbI3xKPTYtMrBgZm0_ZCqxHZJ-9hu0u_HGmNHluNw_Kf7hnbxhTi1gW_zyw0tXiwCAu5py8n"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">Quỳnh Anh Chinese</span><span class="font-pinyin-caption text-pinyin-caption text-secondary -mt-1">Hệ thống Quản lý Học tập &amp; Lộ trình HSK3</span></div></div><div class="hidden xl:flex items-center bg-surface-container-low px-space-xs py-space-xs rounded-xl shadow-[0_1px_4px_rgba(15,43,72,0.04)]"><a class="px-space-md py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" data-path="quan-ly-tong-quan" href="#">Quản trị viên</a><a class="px-space-md py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" data-path="giao-vien-lop-hoc" href="#">Giảng viên</a><a class="px-space-md py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" data-path="hoc-vien-lo-trinh" href="#">Học viên HSK3</a></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-sm bg-surface-container-low px-space-md py-1.5 rounded-lg"><span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span><div class="flex flex-col items-start leading-none"><span class="font-label-md text-label-md text-primary font-semibold">Quỳnh Anh LMS</span><span class="font-label-sm text-label-sm text-secondary">Giảng viên &amp; Học vụ</span></div></div><div class="flex items-center gap-space-xs"><button class="p-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors flex items-center justify-center" title="Đổi mật khẩu" type="button"><span class="material-symbols-outlined text-[20px]">lock_reset</span></button><button class="p-space-sm rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center" title="Đăng xuất hệ thống" type="button"><span class="material-symbols-outlined text-[20px]">logout</span></button></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.03)] z-40 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-md overflow-y-auto px-space-sm"><div class="px-space-md pt-space-xs"><p class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Khu vực Quản lý</p></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 transition-all bg-primary-container text-on-primary font-semibold rounded-lg" data-path="quan-ly-tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-body-md text-body-md">Tổng quan hệ thống</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="quan-ly-hoc-vien" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-body-md text-body-md">Học viên &amp; Lớp HSK</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="quan-ly-chuong-trinh" href="#"><span class="material-symbols-outlined text-[20px]">menu_book</span><span class="font-body-md text-body-md">Lộ trình &amp; Khung HSK3</span></a></nav><div class="px-space-md pt-space-sm"><p class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Giảng viên &amp; Đào tạo</p></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="giao-vien-lop-hoc" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span class="font-body-md text-body-md">Lớp phụ trách</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="giao-vien-cham-bai" href="#"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="font-body-md text-body-md">Chấm bài &amp; Phát âm</span></a></nav><div class="px-space-md pt-space-sm"><p class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Không gian Học viên</p></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="hoc-vien-lo-trinh" href="#"><span class="material-symbols-outlined text-[20px]">alt_route</span><span class="font-body-md text-body-md">Lộ trình 600 từ HSK3</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="hoc-vien-luyen-tap" href="#"><span class="material-symbols-outlined text-[20px]">edit_note</span><span class="font-body-md text-body-md">Phản xạ Hanzi - Pinyin</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="hoc-vien-tien-do" href="#"><span class="material-symbols-outlined text-[20px]">insights</span><span class="font-body-md text-body-md">Báo cáo thành thạo</span></a></nav></div><div class="px-space-md pt-space-sm bg-surface-container-lowest"><div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-tertiary-container text-[18px]">translate</span><span class="font-label-md text-label-md text-on-surface">HSK 3 Chuẩn 2024</span></div><span class="px-1.5 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded">B1</span></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-surface min-h-screen px-margin py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Academic Context Banner -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">Trang Điều Phối Học Vụ</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+          Đang Hoạt Động
+        </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary mt-1">Bảng Điều Khiển Quản Lý Trung Tâm</h1>
+<p class="font-body-md text-body-md text-secondary">Giám sát vận hành lớp chuẩn HSK3, quản trị cấp phát tài khoản &amp; đối soát an toàn thông tin</p>
+</div>
+<!-- Security & Responsibility Scope Notice -->
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-sm rounded-xl max-w-md">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0">admin_panel_settings</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+<strong class="text-primary font-semibold">Quy chuẩn thẩm quyền:</strong> Quản lý chỉ quản trị tài khoản &amp; lịch trình. Nghiêm cấm can thiệp điểm số và nội dung chấm bài chuyên môn của Giảng viên.
+      </p>
+</div>
+</div>
+<!-- Internal Management Navigation Tabs -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-xs shadow-sm flex flex-wrap items-center gap-space-xs">
+<button class="tab-btn px-space-md py-2 rounded-lg font-label-md text-label-md flex items-center gap-space-xs bg-primary-container text-on-primary shadow-sm transition-all" id="tab-overview" onclick="switchSection('overview')" type="button">
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+<span>1. Tổng Quan Chỉ Số</span>
+</button>
+<button class="tab-btn px-space-md py-2 rounded-lg font-label-md text-label-md flex items-center gap-space-xs text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" id="tab-cohort" onclick="switchSection('cohort')" type="button">
+<span class="material-symbols-outlined text-[18px]">cast_for_education</span>
+<span>2. Lớp Thử Nghiệm HSK3</span>
+</button>
+<button class="tab-btn px-space-md py-2 rounded-lg font-label-md text-label-md flex items-center gap-space-xs text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" id="tab-accounts" onclick="switchSection('accounts')" type="button">
+<span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+<span>3. Quản Lý &amp; Cấp Tài Khoản</span>
+</button>
+</div>
+<!-- SECTION 1: METRICS OVERVIEW -->
+<section class="flex flex-col gap-space-md" id="section-overview">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 bg-primary rounded-full"></span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Chỉ Số Tổng Quan Vận Hành</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Cập nhật lúc: 19:30 Asia/Ho_Chi_Minh</span>
+</div>
+<!-- 5 KPI Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Tổng Học Viên</span>
+<span class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+</span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-primary">8</span>
+<span class="font-headline-sm text-headline-sm text-secondary">/ 8</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-xs overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 100%;"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[14px]">check_circle</span>
+            Đầy sĩ số chuẩn phòng học
+          </p>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Giáo Viên Phụ Trách</span>
+<span class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[18px]">co_present</span>
+</span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-primary">1</span>
+<span class="font-body-md text-body-md text-secondary">giảng viên</span>
+</div>
+<p class="font-body-md text-body-md text-primary font-semibold mt-space-xs flex items-center gap-1 truncate">
+<span class="w-2 h-2 rounded-full bg-tertiary-container shrink-0"></span>
+            Cô Quỳnh Anh
+          </p>
+<p class="font-label-sm text-label-sm text-secondary">Trực tiếp dẫn dắt ngữ âm</p>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Buổi Đã Tổ Chức</span>
+<span class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">event_available</span>
+</span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-primary">10</span>
+<span class="font-headline-sm text-headline-sm text-secondary">/ 24</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-xs overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 41.6%;"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[14px]">schedule</span>
+            Tiến độ khóa: 41.6%
+          </p>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Hoàn Thành Bài Tập</span>
+<span class="w-8 h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]">assignment_turned_in</span>
+</span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-primary">85</span>
+<span class="font-headline-sm text-headline-sm text-secondary">%</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-space-xs overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full" style="width: 85%;"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-tertiary-container text-[14px]">trending_up</span>
+            Cao hơn mục tiêu 5%
+          </p>
+</div>
+</div>
+<!-- KPI 5 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Kế Hoạch Bổ Trợ</span>
+<span class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">psychology_alt</span>
+</span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-primary">2</span>
+<span class="font-body-md text-body-md text-secondary">kế hoạch</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-space-xs">
+<span class="font-label-sm text-label-sm text-primary font-medium">• Luyện thanh điệu 3 &amp; 4</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">• Nhận diện 50 bộ thủ gốc</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: EXPERIMENTAL COHORT HSK3 -->
+<section class="flex flex-col gap-space-md" id="section-cohort">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 bg-primary rounded-full"></span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Lớp Học Thử Nghiệm HSK3</h2>
+</div>
+<span class="px-space-sm py-0.5 rounded-lg bg-surface-container-high font-label-md text-label-md text-on-surface">Mã Lớp: HSK3-EXP-2024</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- Cohort Summary Main Card -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-md">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase">Mô hình lớp tiêu điểm</span>
+<h3 class="font-headline-lg text-headline-lg text-primary">HSK3 Cấp Tốc K01</h3>
+<p class="font-pinyin-caption text-pinyin-caption text-secondary">Lộ trình 600 từ vựng cốt lõi &amp; Ngữ pháp ứng dụng phản xạ giao tiếp</p>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">Sĩ Số Chuẩn: 8 Học Viên</span>
+<span class="px-space-sm py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">Khóa Đang Dạy</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md my-space-md p-space-md bg-surface-container-low rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">person</span> Giảng Viên
+              </span>
+<span class="font-headline-sm text-headline-sm text-primary mt-1">Cô Quỳnh Anh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chủ nhiệm lớp &amp; Giám sát ngữ âm</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_month</span> Lịch Học Cố Định
+              </span>
+<span class="font-headline-sm text-headline-sm text-primary mt-1">T3 - T5 - CN</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">19:30 – 21:00 (90 phút/buổi)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">public</span> Múi Giờ Hệ Thống
+              </span>
+<span class="font-headline-sm text-headline-sm text-primary mt-1">Asia/Ho_Chi_Minh</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GMT+7 (Giờ Hà Nội)</span>
+</div>
+</div>
+</div>
+<!-- Inline Visual: Syllabus Breakdown Visualizer -->
+<div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-secondary mb-1">
+<span>Tiến độ giảng dạy theo giáo án: 10 / 24 buổi</span>
+<span class="font-semibold text-primary">Buổi tiếp theo: Buổi 11 (Thứ Năm, 19:30)</span>
+</div>
+<div class="grid grid-cols-24 gap-1 h-3 rounded bg-surface-container-high p-0.5">
+<!-- 10 completed sessions, 1 active, 13 upcoming -->
+<div class="col-span-10 bg-primary rounded-xs h-full" title="10 buổi đã hoàn thành"></div>
+<div class="col-span-1 bg-tertiary-fixed-dim rounded-xs h-full" title="Buổi 11 sắp diễn ra"></div>
+<div class="col-span-13 bg-surface-container rounded-xs h-full" title="13 buổi còn lại"></div>
+</div>
+<div class="flex items-center justify-between mt-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-xs bg-primary"></span> Đã hoàn thành (10)
+            </span>
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-xs bg-tertiary-fixed-dim"></span> Buổi tiếp theo (1)
+            </span>
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-xs bg-surface-container"></span> Chưa diễn ra (13)
+            </span>
+</div>
+</div>
+</div>
+<!-- Instructor Profile & Teaching Focus Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-md">
+<img class="w-16 h-16 rounded-xl object-cover shadow-sm" data-alt="Chân dung cô giáo Quỳnh Anh dạy tiếng Trung phong thái chuyên nghiệp, thân thiện, phông nền thư viện sách chuẩn học thuật, ánh sáng tự nhiên dịu nhẹ" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArXJdUJjORLV15oqh5esTsMEQWV-xistCVNJv8JF78XZ99foYmxJoHz6SSt1cmRnniVyER98Js72n50_HRz_knzE_lDqncbk61cHVMkLNYchoozw8G-Ayg2JeYQaIpcqZt5Y8kF4cOQLUNY7llAAFpJbKwjC0EawT7C0ROTiBfsbdEGh_kAjsK4Vqi82WlsviPe14azAHMLc1kEZyeEJnsGDBNZzrNaZy97C6IiNGSyI6fAENPicwZ"/>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Phụ trách chuyên môn HSK3</span>
+<span class="font-headline-md text-headline-md text-primary">Cô Quỳnh Anh</span>
+<span class="font-pinyin-caption text-pinyin-caption text-secondary">HSK 6 • 8 năm giảng dạy Hanzi</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-semibold">Nguyên tắc lớp thử nghiệm:</span>
+<ul class="font-label-sm text-label-sm text-on-surface-variant flex flex-col gap-1 list-disc list-inside">
+<li>100% học viên hoàn thành Pinyin audio trước 18:00 ngày học.</li>
+<li>Tỷ lệ phản xạ chữ Hán đạt tối thiểu 80% mỗi chuyên đề.</li>
+<li>Bộ phận Học vụ không can thiệp ghi nhận bảng điểm.</li>
+</ul>
+</div>
+</div>
+<div class="pt-space-md flex items-center justify-between text-secondary font-label-sm text-label-sm">
+<span>Liên hệ học vụ lớp:</span>
+<span class="font-mono text-primary font-medium">hocvu@quynhanhchinese.edu.vn</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: ACCOUNT PROVISIONING & IDENTITY MANAGEMENT -->
+<section class="flex flex-col gap-space-md" id="section-accounts">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 bg-primary rounded-full"></span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Quản Lý &amp; Cấp Tài Khoản Hệ Thống</h2>
+</div>
+<p class="font-body-md text-body-md text-secondary">Quy trình cấp tài khoản nội bộ: Sinh ID định danh, mật khẩu ngẫu nhiên bảo mật cao và bàn giao 1 lần duy nhất</p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" onclick="openAccountModal('TEACHER')" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Thêm Giáo Viên</span>
+</button>
+<button class="px-space-md py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" onclick="openAccountModal('STUDENT')" type="button">
+<span class="material-symbols-outlined text-[18px]">group_add</span>
+<span>Thêm Học Viên Mới</span>
+</button>
+</div>
+</div>
+<!-- Active Single-Use Password Flash Banner (Conditional/Interactive Display) -->
+<div class="hidden w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-md" id="one-time-credential-card">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<span class="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">key_vertical</span>
+</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-error px-2 py-0.5 rounded bg-error-container">Cảnh Báo Bảo Mật: Hiển Thị 1 Lần Duy Nhất</span>
+<span class="font-label-sm text-label-sm text-secondary">Không lưu Plaintext • Không tự gửi Mail</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mt-1">Thông Tin Cấp Tài Khoản Mới Đã Sẵn Sàng</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+              Vui lòng sao chép thông tin định danh và gửi thủ công cho nhân sự/học viên qua kênh bảo mật nội bộ. Mật khẩu này sẽ bị ẩn vĩnh viễn khi bạn đóng hộp thoại hoặc tải lại trang.
+            </p>
+</div>
+</div>
+<button class="text-secondary hover:text-on-surface p-1 rounded-lg" onclick="dismissCredentialCard()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Credential Copy Box -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-space-md p-space-md bg-surface-container-low rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary">Mã Định Danh (User ID)</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-mono text-headline-sm text-primary font-bold" id="disp-cred-id">HV0009</span>
+<button class="p-1 rounded text-secondary hover:text-primary" onclick="copyText('disp-cred-id')" title="Sao chép ID" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary">Họ Tên &amp; Vai Trò</span>
+<span class="font-headline-sm text-headline-sm text-primary mt-1" id="disp-cred-name">Nguyễn Văn An</span>
+<span class="font-label-sm text-label-sm text-secondary" id="disp-cred-role">Học viên HSK3 Cấp Tốc</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-error font-medium">Mật Khẩu Ngẫu Nhiên Mạnh</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-mono text-headline-sm text-error font-bold tracking-wider" id="disp-cred-pwd">QA#k9P2@x7</span>
+<button class="px-space-sm py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1 shadow-sm" onclick="copyText('disp-cred-pwd')" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Sao Chép Mật Khẩu</span>
+</button>
+</div>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-secondary font-label-sm text-label-sm">
+<span>Cơ chế SHA-256 Hash được kích hoạt. Quản trị viên không có quyền xem lại sau khi đóng.</span>
+<button class="text-primary font-medium hover:underline" onclick="dismissCredentialCard()" type="button">Xác nhận đã bàn giao &amp; Đóng</button>
+</div>
+</div>
+<!-- Account Data Table -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-md text-primary font-semibold">Danh Sách Tài Khoản Hoạt Động (9 người dùng)</span>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">1 GV • 8 HV</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container-lowest px-space-sm py-1.5 rounded-lg shadow-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">search</span>
+<input class="bg-transparent text-body-md font-body-md text-on-surface px-space-xs focus:outline-none w-48 sm:w-64" id="filter-input" onkeyup="filterAccountTable()" placeholder="Tìm tên, mã ID, email..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Responsive Table Container -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left" id="account-table">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-space-sm px-space-md">Mã Tài Khoản</th>
+<th class="py-space-sm px-space-md">Họ Và Tên</th>
+<th class="py-space-sm px-space-md">Email / Số Điện Thoại</th>
+<th class="py-space-sm px-space-md">Vai Trò Hệ Thống</th>
+<th class="py-space-sm px-space-md">Trạng Thái Truy Cập</th>
+<th class="py-space-sm px-space-md text-right">Thao Tác Bảo Mật</th>
+</tr>
+</thead>
+<tbody class="divide-none font-body-md text-body-md text-on-surface" id="account-table-body">
+<!-- Row 1: Teacher Quynh Anh -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">GV0001</td>
+<td class="py-space-md px-space-md font-medium text-primary flex items-center gap-space-xs">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-semibold">QA</span>
+<span>Cô Quỳnh Anh</span>
+</td>
+<td class="py-space-md px-space-md text-secondary font-mono">quynhanh@chinese.edu.vn</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">Giảng Viên Phụ Trách</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('GV0001', 'Cô Quỳnh Anh', 'Giảng Viên Phụ Trách')" title="Sinh lại mật khẩu mới &amp; hủy mật khẩu cũ" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại mật khẩu</span>
+</button>
+<button class="px-2 py-1 rounded bg-surface-container-low text-outline-variant font-label-sm text-label-sm cursor-not-allowed" disabled="" title="Tài khoản chủ nhiệm không thể vô hiệu hóa" type="button">
+<span>Ngừng truy cập</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Student HV0001 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0001</td>
+<td class="py-space-md px-space-md font-medium text-primary">Trần Minh Quân</td>
+<td class="py-space-md px-space-md text-secondary font-mono">quan.tm@email.com</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0001', 'Trần Minh Quân', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0001', 'Trần Minh Quân')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Student HV0002 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0002</td>
+<td class="py-space-md px-space-md font-medium text-primary">Lê Thị Thanh Mai</td>
+<td class="py-space-md px-space-md text-secondary font-mono">0912 345 678</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0002', 'Lê Thị Thanh Mai', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0002', 'Lê Thị Thanh Mai')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Student HV0003 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0003</td>
+<td class="py-space-md px-space-md font-medium text-primary">Vũ Hoàng Long</td>
+<td class="py-space-md px-space-md text-secondary font-mono">hoanglong.vu@hsk.vn</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0003', 'Vũ Hoàng Long', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0003', 'Vũ Hoàng Long')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Student HV0004 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0004</td>
+<td class="py-space-md px-space-md font-medium text-primary">Phạm Hương Giang</td>
+<td class="py-space-md px-space-md text-secondary font-mono">giang.ph@gmail.com</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Đã tạm dừng (Bảo lưu)
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0004', 'Phạm Hương Giang', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0004', 'Phạm Hương Giang')" type="button">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Mở lại quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Student HV0005 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0005</td>
+<td class="py-space-md px-space-md font-medium text-primary">Đỗ Đức Trọng</td>
+<td class="py-space-md px-space-md text-secondary font-mono">trong.dd@outlook.com</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0005', 'Đỗ Đức Trọng', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0005', 'Đỗ Đức Trọng')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 7: Student HV0006 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0006</td>
+<td class="py-space-md px-space-md font-medium text-primary">Ngô Bảo Ngọc</td>
+<td class="py-space-md px-space-md text-secondary font-mono">0987 112 233</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0006', 'Ngô Bảo Ngọc', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0006', 'Ngô Bảo Ngọc')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 8: Student HV0007 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0007</td>
+<td class="py-space-md px-space-md font-medium text-primary">Hoàng Diệu Linh</td>
+<td class="py-space-md px-space-md text-secondary font-mono">dieulinh.h@gmail.com</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0007', 'Hoàng Diệu Linh', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0007', 'Hoàng Diệu Linh')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 9: Student HV0008 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-space-md px-space-md font-mono text-primary font-semibold">HV0008</td>
+<td class="py-space-md px-space-md font-medium text-primary">Bùi Tấn Phát</td>
+<td class="py-space-md px-space-md text-secondary font-mono">tanphat.bui@company.vn</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Học Viên HSK3 K01</span>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Đang hoạt động
+                </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="regeneratePassword('HV0008', 'Bùi Tấn Phát', 'Học Viên HSK3 K01')" type="button">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Cấp lại MK</span>
+</button>
+<button class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAccessStatus(this, 'HV0008', 'Bùi Tấn Phát')" type="button">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Ngừng quyền</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Preservation of History Info Footer -->
+<div class="p-space-md bg-surface-container-low flex items-center justify-between font-label-sm text-label-sm text-secondary">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">history_edu</span>
+          Cơ chế lưu trữ: Thao tác "Ngừng quyền truy cập" chỉ khóa đăng nhập phiên làm việc, toàn bộ lịch sử điểm bài kiểm tra, file ghi âm Hanzi và lộ trình học tập được giữ nguyên 100%.
+        </span>
+<span class="font-medium text-primary">Tài khoản chuẩn ISO/IEC 27001 Edu</span>
+</div>
+</div>
+</section>
+<!-- MODAL: ACCOUNT CREATION & AUTO-CREDENTIAL ENGINE -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-xs flex items-center justify-center p-space-md hidden" id="account-modal">
+<div class="bg-surface-container-lowest rounded-xl max-w-lg w-full shadow-xl overflow-hidden flex flex-col">
+<!-- Modal Header -->
+<div class="p-space-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary" id="modal-title">Cấp Tài Khoản Mới</h3>
+<p class="font-label-sm text-label-sm text-secondary">Hệ thống tự động sinh ID tiếp theo &amp; mật khẩu ngẫu nhiên</p>
+</div>
+</div>
+<button class="text-secondary hover:text-on-surface p-1 rounded-lg" onclick="closeAccountModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Form Body -->
+<form class="p-space-lg flex flex-col gap-space-md" id="create-account-form" onsubmit="handleAccountFormSubmit(event)">
+<!-- Role Selection -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Vai Trò Hệ Thống <span class="text-error">*</span></label>
+<div class="grid grid-cols-2 gap-space-sm">
+<label class="flex items-center gap-space-xs p-space-sm rounded-lg bg-surface-container-low cursor-pointer">
+<input checked="" class="w-4 h-4 text-primary" id="role-student" name="accountRole" onchange="updateGeneratedIdPreview()" type="radio" value="STUDENT"/>
+<span class="font-body-md text-body-md text-on-surface font-medium">Học Viên HSK3</span>
+</label>
+<label class="flex items-center gap-space-xs p-space-sm rounded-lg bg-surface-container-low cursor-pointer">
+<input class="w-4 h-4 text-primary" id="role-teacher" name="accountRole" onchange="updateGeneratedIdPreview()" type="radio" value="TEACHER"/>
+<span class="font-body-md text-body-md text-on-surface font-medium">Giáo Viên Phụ Trách</span>
+</label>
+</div>
+</div>
+<!-- Generated ID Auto Preview -->
+<div class="p-space-sm bg-surface-container-high rounded-lg flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary">Mã ID Tự Động Dự Kiến</span>
+<span class="font-mono text-headline-sm text-primary font-bold" id="preview-generated-id">HV0009</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container-lowest text-primary font-medium">Tự sinh tuần tự</span>
+</div>
+<!-- Full Name -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="input-fullname">Họ Và Tên Đầy Đủ <span class="text-error">*</span></label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-xs" id="input-fullname" placeholder="Ví dụ: Nguyễn Trọng Nhân" required="" type="text"/>
+</div>
+<!-- Email or Phone -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="input-contact">Email Hoặc Số Điện Thoại Tiếp Nhận <span class="text-error">*</span></label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-xs" id="input-contact" placeholder="nhan.nguyen@email.com hoặc 0901234567" required="" type="text"/>
+<span class="font-label-sm text-label-sm text-secondary">Dùng để quản lý gửi mật khẩu thủ công cho học viên.</span>
+</div>
+<!-- Class Selection / Target -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Lớp Học Áp Dụng</label>
+<select class="w-full px-space-md py-2 bg-surface-container-low rounded-lg text-body-md font-body-md text-on-surface focus:outline-none" id="input-target-class">
+<option value="HSK3 Cấp Tốc K01">HSK3 Cấp Tốc K01 (T3-T5-CN 19:30)</option>
+<option value="HSK3 Thử Nghiệm K02">HSK3 Dự Thính K02 (Dự phòng)</option>
+</select>
+</div>
+<!-- Safety Notice inside modal -->
+<div class="p-space-sm bg-error-container/40 rounded-lg flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0">warning</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+            Ngay khi nhấn "Khởi Tạo", hệ thống sẽ tạo mật khẩu ngẫu nhiên 10 ký tự mạnh (chữ hoa, thường, số, ký tự đặc biệt) và hiển thị thẻ 1 lần duy nhất trên màn hình để bạn sao chép.
+          </p>
+</div>
+<!-- Modal Actions -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" onclick="closeAccountModal()" type="button">
+            Hủy Bỏ
+          </button>
+<button class="px-space-lg py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-space-xs shadow-sm transition-colors" type="submit">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Khởi Tạo &amp; Xem Mật Khẩu</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Interactive JavaScript Engine -->
+<script>
+    // Tab switching controller
+    function switchSection(target) {
+      const tabs = ['overview', 'cohort', 'accounts'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        const sec = document.getElementById('section-' + t);
+        if (t === target) {
+          btn.className = 'tab-btn px-space-md py-2 rounded-lg font-label-md text-label-md flex items-center gap-space-xs bg-primary-container text-on-primary shadow-sm transition-all';
+          sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          btn.className = 'tab-btn px-space-md py-2 rounded-lg font-label-md text-label-md flex items-center gap-space-xs text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all';
+        }
+      });
+    }
+
+    // Modal state controllers
+    let currentNextStudentIdx = 9;
+    let currentNextTeacherIdx = 2;
+
+    function openAccountModal(rolePreset) {
+      const modal = document.getElementById('account-modal');
+      const radioStudent = document.getElementById('role-student');
+      const radioTeacher = document.getElementById('role-teacher');
+      const modalTitle = document.getElementById('modal-title');
+
+      if (rolePreset === 'TEACHER') {
+        radioTeacher.checked = true;
+        modalTitle.textContent = 'Thêm Giáo Viên Mới';
+      } else {
+        radioStudent.checked = true;
+        modalTitle.textContent = 'Thêm Học Viên Mới';
+      }
+      updateGeneratedIdPreview();
+      modal.classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById('account-modal');
+      modal.classList.add('hidden');
+      document.getElementById('create-account-form').reset();
+    }
+
+    function updateGeneratedIdPreview() {
+      const isTeacher = document.getElementById('role-teacher').checked;
+      const preview = document.getElementById('preview-generated-id');
+      if (isTeacher) {
+        preview.textContent = 'GV000' + currentNextTeacherIdx;
+      } else {
+        preview.textContent = 'HV000' + currentNextStudentIdx;
+      }
+    }
+
+    // Strong password generator: Letters, numbers, special characters
+    function generateStrongPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+      let pwd = "QA#";
+      for (let i = 0; i < 7; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return pwd;
+    }
+
+    // Handle Form Submit
+    function handleAccountFormSubmit(event) {
+      event.preventDefault();
+      const isTeacher = document.getElementById('role-teacher').checked;
+      const name = document.getElementById('input-fullname').value.trim();
+      const contact = document.getElementById('input-contact').value.trim();
+      const roleName = isTeacher ? 'Giáo Viên Phụ Trách' : 'Học Viên HSK3 K01';
+      const newId = isTeacher ? ('GV000' + currentNextTeacherIdx) : ('HV000' + currentNextStudentIdx);
+      const newPwd = generateStrongPassword();
+
+      if (isTeacher) {
+        currentNextTeacherIdx++;
+      } else {
+        currentNextStudentIdx++;
+      }
+
+      // Close modal
+      closeAccountModal();
+
+      // Show Single-Use Password Flash Banner
+      document.getElementById('disp-cred-id').textContent = newId;
+      document.getElementById('disp-cred-name').textContent = name;
+      document.getElementById('disp-cred-role').textContent = roleName;
+      document.getElementById('disp-cred-pwd').textContent = newPwd;
+      const flashBanner = document.getElementById('one-time-credential-card');
+      flashBanner.classList.remove('hidden');
+      flashBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Append new row to table
+      const tbody = document.getElementById('account-table-body');
+      const newRow = document.createElement('tr');
+      newRow.className = 'hover:bg-surface-container-low transition-colors bg-surface-container-low/40';
+      newRow.innerHTML = `
+        <td class="py-space-md px-space-md font-mono text-primary font-semibold">${newId}</td>
+        <td class="py-space-md px-space-md font-medium text-primary">${name}</td>
+        <td class="py-space-md px-space-md text-secondary font-mono">${contact}</td>
+        <td class="py-space-md px-space-md">
+          <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">${roleName}</span>
+        </td>
+        <td class="py-space-md px-space-md">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+            Mới cấp - Chờ gửi
+          </span>
+        </td>
+        <td class="py-space-md px-space-md text-right">
+          <div class="flex items-center justify-end gap-space-xs">
+            <button type="button" onclick="regeneratePassword('${newId}', '${name}', '${roleName}')" class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">lock_reset</span>
+              <span>Cấp lại MK</span>
+            </button>
+            <button type="button" onclick="toggleAccessStatus(this, '${newId}', '${name}')" class="px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">block</span>
+              <span>Ngừng quyền</span>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.prepend(newRow);
+    }
+
+    // Dismiss Credential Card
+    function dismissCredentialCard() {
+      const banner = document.getElementById('one-time-credential-card');
+      banner.classList.add('hidden');
+    }
+
+    // Regenerate Password on Existing Account
+    function regeneratePassword(id, name, role) {
+      if (!confirm(`Xác nhận cấp lại mật khẩu mới cho [${id}] ${name}? Mật khẩu cũ sẽ bị vô hiệu hóa ngay lập tức.`)) {
+        return;
+      }
+      const newPwd = generateStrongPassword();
+      document.getElementById('disp-cred-id').textContent = id;
+      document.getElementById('disp-cred-name').textContent = name;
+      document.getElementById('disp-cred-role').textContent = role + " (Mật khẩu reset)";
+      document.getElementById('disp-cred-pwd').textContent = newPwd;
+      const flashBanner = document.getElementById('one-time-credential-card');
+      flashBanner.classList.remove('hidden');
+      flashBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Toggle Access Status without wiping history
+    function toggleAccessStatus(buttonEl, id, name) {
+      const row = buttonEl.closest('tr');
+      const statusCell = row.children[4];
+      const isCurrentlyActive = statusCell.textContent.includes('Đang hoạt động') || statusCell.textContent.includes('Chờ gửi');
+
+      if (isCurrentlyActive) {
+        if (confirm(`Bạn muốn ngừng quyền truy cập tài khoản [${id}] ${name}? Lịch sử học tập và điểm phát âm Hanzi sẽ được lưu giữ nguyên vẹn.`)) {
+          statusCell.innerHTML = `
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              Đã khóa truy cập
+            </span>
+          `;
+          buttonEl.className = 'px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm flex items-center gap-1 transition-colors';
+          buttonEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">restart_alt</span><span>Mở lại quyền</span>`;
+        }
+      } else {
+        statusCell.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+            Đang hoạt động
+          </span>
+        `;
+        buttonEl.className = 'px-2 py-1 rounded bg-error-container hover:bg-surface-variant text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors';
+        buttonEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">block</span><span>Ngừng quyền</span>`;
+      }
+    }
+
+    // Copy to clipboard helper
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Đã sao chép vào bộ nhớ tạm: ' + text);
+      }).catch(err => {
+        console.error('Không thể sao chép: ', err);
+      });
+    }
+
+    // Realtime search filter on table
+    function filterAccountTable() {
+      const filter = document.getElementById('filter-input').value.toLowerCase();
+      const rows = document.querySelectorAll('#account-table-body tr');
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+      });
+    }
+  </script>
+</div></main></div></body></html>
