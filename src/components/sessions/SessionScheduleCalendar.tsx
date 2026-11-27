@@ -30,6 +30,7 @@ interface SessionScheduleCalendarProps {
   sessions: LessonSession[];
   assignments: HomeworkAssignment[];
   onAddAssignment: (assignment: HomeworkAssignment) => Promise<void>;
+  onDeleteAssignment: (assignment: HomeworkAssignment) => Promise<void>;
   onSaveSession: (session: LessonSession) => void;
   isTeacher: boolean;
   accounts: UserAccount[];
@@ -51,6 +52,7 @@ export const SessionScheduleCalendar: React.FC<SessionScheduleCalendarProps> = (
   sessions,
   assignments,
   onAddAssignment,
+  onDeleteAssignment,
   onSaveSession,
   isTeacher,
   accounts,
@@ -654,6 +656,7 @@ export const SessionScheduleCalendar: React.FC<SessionScheduleCalendarProps> = (
           session={viewingDetailSession}
           assignments={assignments}
           onAddAssignment={onAddAssignment}
+          onDeleteAssignment={onDeleteAssignment}
           onClose={() => setViewingDetailSession(null)}
           isTeacher={isTeacher}
           onEdit={(s) => {

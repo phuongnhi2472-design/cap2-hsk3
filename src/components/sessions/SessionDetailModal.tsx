@@ -24,6 +24,7 @@ interface SessionDetailModalProps {
   session: LessonSession | null;
   assignments: HomeworkAssignment[];
   onAddAssignment: (assignment: HomeworkAssignment) => Promise<void>;
+  onDeleteAssignment: (assignment: HomeworkAssignment) => Promise<void>;
   isOpen: boolean;
   onClose: () => void;
   isTeacher: boolean;
@@ -48,6 +49,7 @@ export const SessionDetailModal: React.FC<SessionDetailModalProps> = ({
   session,
   assignments,
   onAddAssignment,
+  onDeleteAssignment,
   isOpen,
   onClose,
   isTeacher,
@@ -62,9 +64,24 @@ const [showVideoModal, setShowVideoModal] = useState(false);
 const [showAttendance, setShowAttendance] = useState(false);
 const [showAssignmentForm, setShowAssignmentForm] = useState(false);
 const [dueDates, setDueDates] = useState<Record<AssignmentType, string>>({ SBT: '', SGK: '', HOI_THOAI: '', BO_SUNG: '' });
+const [selectedTypes, setSelectedTypes] = useState<AssignmentType[]>([]);
 const [includeExtra, setIncludeExtra] = useState(false);
 const [extraQuestion, setExtraQuestion] = useState('');
 const [isSavingAssignment, setIsSavingAssignment] = useState(false);
+const [deletingAssignmentId, setDeletingAssignmentId] = useState<string | null>(null);
+const handleDeleteAssignment = async (assignment: HomeworkAssignment) => {
+  if (isSavingAssignment || deletingAssignmentId) return;
+  if (!window.confirm(`Xóa bài “${assignment.title}”? Chỉ có thể xóa nếu chưa có học viên nộp bài.`)) return;
+  setDeletingAssignmentId(assignment.id);
+  try {
+    await onDeleteAssignment(assignment);
+    alert('Đã xóa bài tập.');
+  } catch (error) {
+    alert(error instanceof Error ? error.message : 'Không thể xóa bài tập.');
+  } finally {
+    setDeletingAssignmentId(null);
+  }
+};
 const openMaterial = async (file: SessionMaterialFile) => {
   if (!file.storagePath) { alert('Tệp này chưa được lưu lên hệ thống. Hãy tải lại tệp trong phần sửa buổi học.'); return; }
   const { data, error } = await supabase.storage.from('lesson-materials').createSignedUrl(file.storagePath, 60);
@@ -80,7 +97,7 @@ const handleSubmitAssignment = async () => {
   }
 
   const lessonNumber = Number(session.chapterLesson.match(/Bài\s*(\d+)/i)?.[1] || session.sessionNumber || 0);
-  const taskTypes: AssignmentType[] = ['SBT', 'SGK', 'HOI_THOAI', ...(includeExtra ? ['BO_SUNG' as const] : [])];
+  const taskTypes: AssignmentType[] = [...selectedTypes, ...(includeExtra ? ['BO_SUNG' as const] : [])];
   const existingTypes = new Set(assignments.filter((a) => a.sessionId === session.id).map((a) => a.type));
   const missing = taskTypes.filter((type) => !existingTypes.has(type));
   if (!missing.length) {
@@ -122,6 +139,7 @@ const handleSubmitAssignment = async () => {
     }
     setShowAssignmentForm(false);
     setIncludeExtra(false);
+    setSelectedTypes([]);
     setExtraQuestion('');
     alert(`Đã giao ${saved} phần bài tập cho buổi học.`);
   } catch (error) {
@@ -426,16 +444,34 @@ return (
 
     {showAssignmentForm && (
       <div className="flex flex-col gap-3 p-3 rounded-xl bg-surface-container-low">
-        <p className="text-sm font-semibold">Ba phần bài tập chuẩn của buổi học</p>
-        {(['SBT', 'SGK', 'HOI_THOAI'] as AssignmentType[]).map((type) => (
-          <label key={type} className="flex items-center justify-between gap-3 text-sm">
-            <span>{type === 'SBT' ? 'SBT: 27 trắc nghiệm + 3 tự luận (300 điểm)' : type === 'SGK' ? 'SGK và vở chữ Mễ' : 'Video bài khóa: 3 đoạn'} {sessionAssignments.some((item) => item.type === type) && <span className="text-emerald-700">· Đã giao</span>}</span>
-            <input type="date" aria-label={`Hạn nộp ${type}`} disabled={sessionAssignments.some((item) => item.type === type)} value={dueDates[type]}
-              onChange={(e) => setDueDates((prev) => ({ ...prev, [type]: e.target.value }))}
-              className="px-3 py-2 rounded-lg border border-surface-container-high bg-surface-container-lowest" />
-          </label>
-        ))}
-        {sessionAssignments.some((item) => item.type === 'BO_SUNG') ? <p className="text-sm text-emerald-700">Bài bổ sung đã được giao cho buổi học này. Học viên sẽ thấy câu hỏi và ô trả lời bằng chữ ở cuối trang bài tập.</p> : <label className="text-sm flex items-center gap-2">
+        <p className="text-sm font-semibold">Chọn phần bài tập muốn giao cho buổi học</p>
+        {(['SBT', 'SGK', 'HOI_THOAI'] as AssignmentType[]).map((type) => {
+          const existing = sessionAssignments.find((item) => item.type === type);
+          return (
+            <div key={type} className="flex flex-wrap items-center gap-3 text-sm">
+              <label className="flex flex-1 items-center gap-2 min-w-[220px]">
+                <input type="checkbox" disabled={!!existing || isSavingAssignment}
+                  checked={!!existing || selectedTypes.includes(type)}
+                  onChange={(e) => setSelectedTypes((prev) => e.target.checked
+                    ? [...prev, type] : prev.filter((item) => item !== type))} />
+                <span>{type === 'SBT' ? 'SBT: 27 trắc nghiệm + 3 tự luận (300 điểm)' : type === 'SGK' ? 'SGK và vở chữ Mễ' : 'Video bài khóa: 3 đoạn'}
+                  {existing && <span className="text-emerald-700"> · Đã giao</span>}</span>
+              </label>
+              {existing ? (
+                <button type="button" disabled={!!deletingAssignmentId || isSavingAssignment}
+                  onClick={() => void handleDeleteAssignment(existing)}
+                  className="px-3 py-2 rounded-lg border border-red-300 text-red-700 disabled:opacity-50">
+                  {deletingAssignmentId === existing.id ? 'Đang xóa...' : 'Xóa bài đã giao'}
+                </button>
+              ) : (
+                <input type="date" aria-label={`Hạn nộp ${type}`} disabled={!selectedTypes.includes(type)} value={dueDates[type]}
+                  onChange={(e) => setDueDates((prev) => ({ ...prev, [type]: e.target.value }))}
+                  className="px-3 py-2 rounded-lg border border-surface-container-high bg-surface-container-lowest disabled:opacity-50" />
+              )}
+            </div>
+          );
+        })}
+        {sessionAssignments.some((item) => item.type === 'BO_SUNG') ? <div className="flex items-center justify-between gap-3 text-sm text-emerald-700"><span>Bài bổ sung đã được giao cho buổi học này.</span><button type="button" disabled={!!deletingAssignmentId || isSavingAssignment} onClick={() => void handleDeleteAssignment(sessionAssignments.find((item) => item.type === 'BO_SUNG')!)} className="px-3 py-2 rounded-lg border border-red-300 text-red-700 disabled:opacity-50">Xóa bài đã giao</button></div> : <label className="text-sm flex items-center gap-2">
           <input type="checkbox" checked={includeExtra} onChange={(e) => setIncludeExtra(e.target.checked)} />
           Giao thêm bài bổ sung (học viên trả lời bằng chữ)
         </label>}
@@ -451,7 +487,7 @@ return (
             </label>
           </div>
         )}
-        <p className="text-xs text-secondary">Phần đã giao trong buổi này sẽ được bỏ qua để tránh tạo trùng.</p>
+        <p className="text-xs text-secondary">Chỉ những phần đã chọn và chưa giao mới được tạo. Bài có lượt nộp sẽ không thể xóa.</p>
         <button type="button" disabled={isSavingAssignment} onClick={handleSubmitAssignment}
           className="px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold disabled:opacity-50">
           {isSavingAssignment ? 'Đang lưu...' : 'Lưu và giao các phần bài tập'}

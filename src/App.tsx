@@ -851,6 +851,30 @@ assignment_type: ({
     ...prev,
   ]);
 };
+
+const handleDeleteAssignment = async (assignment: HomeworkAssignment): Promise<void> => {
+  if (!currentUser?.supabaseId || !['TEACHER', 'ADMIN'].includes(currentUser.role)) {
+    throw new Error('Tài khoản này không có quyền xóa bài tập.');
+  }
+
+  const { count, error: checkError } = await supabase
+    .from('submissions')
+    .select('id', { count: 'exact', head: true })
+    .eq('assignment_id', assignment.id);
+  if (checkError) throw new Error(`Không kiểm tra được bài nộp: ${checkError.message}`);
+  if (count === null) throw new Error('Không xác định được số bài nộp, chưa thể xóa.');
+  if (count > 0) throw new Error(`Bài này đã có ${count} lượt nộp. Hãy giữ bài và kết quả của học viên.`);
+
+  const { data, error } = await supabase
+    .from('assignments')
+    .delete()
+    .eq('id', assignment.id)
+    .eq('class_id', 'daca9d89-66d0-4ae9-8da7-a5187207184e')
+    .select('id');
+  if (error) throw new Error(`Không thể xóa bài tập: ${error.message}`);
+  if (!data?.length) throw new Error('Không xóa được bài tập. Hãy kiểm tra quyền xóa trong Supabase.');
+  setAssignments((prev) => prev.filter((item) => item.id !== assignment.id));
+};
   // Student assignment submission handler
   const handleAssignmentSubmitted = (
     id: string,
@@ -1231,6 +1255,7 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
                     sessions={sessions}
                     assignments={assignments}
                     onAddAssignment={handleCreateAssignment}
+                    onDeleteAssignment={handleDeleteAssignment}
                     onSaveSession={handleSaveSession}
                     isTeacher={true}
                     accounts={accounts}
