@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { HomeworkAssignment, UserAccount } from '../../types';
 import { supabase } from '../../lib/supabase';
+import * as tus from 'tus-js-client';
 
 const BUCKET = 'homework-files';
 type Submission = {
@@ -21,6 +22,7 @@ export const StudentHomework: React.FC<Props> = ({ currentUser, assignments, onS
   const [submissions, setSubmissions] = useState<Record<string, Submission>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState('');
   const [error, setError] = useState('');
   const [showSbt, setShowSbt] = useState(false);
   const [sbtAnswers, setSbtAnswers] = useState<Record<number, string>>({});
@@ -92,15 +94,59 @@ export const StudentHomework: React.FC<Props> = ({ currentUser, assignments, onS
     if (saveTextDraft(assignment.id, sbtAnswers)) setError('Đã lưu nháp SBT trên trình duyệt này.');
   };
 
+  const uploadResumable = async (file: File, path: string, index: number, total: number) => {
+    const { data: { session }, error: authError } = await supabase.auth.getSession();
+    if (authError || !session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+    const projectUrl = new URL(import.meta.env.VITE_SUPABASE_URL as string);
+    // Supabase recommends the direct Storage host for large uploads.
+    if (projectUrl.hostname.endsWith('.supabase.co')) {
+      projectUrl.hostname = projectUrl.hostname.replace(/\.supabase\.co$/, '.storage.supabase.co');
+    }
+    return new Promise<void>((resolve, reject) => {
+      const upload = new tus.Upload(file, {
+        endpoint: `${projectUrl.origin}/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000],
+        headers: { authorization: `Bearer ${session.access_token}` },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        metadata: { bucketName: BUCKET, objectName: path, contentType: file.type || 'video/mp4' },
+        chunkSize: 6 * 1024 * 1024,
+        onProgress: (sent, size) => setUploadProgress(`Đang tải tệp ${index}/${total}: ${file.name} (${Math.round(sent / size * 100)}%)`),
+        onError: reject,
+        onSuccess: () => resolve(),
+      });
+      upload.start();
+    });
+  };
+
   const uploadFiles = async (files: LabeledFile[] | { file: File; kind: string }[]) => {
     const uploaded: { path: string; name: string; kind: string }[] = [];
     try {
-      for (const { file, kind } of files) {
+      for (const [index, { file, kind }] of files.entries()) {
         if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name} vượt quá 50 MB.`);
         const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
         const path = `${currentUser.supabaseId}/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false });
-        if (uploadError) throw uploadError;
+        if (file.size > 6 * 1024 * 1024) {
+          setUploadProgress(`Đang tải tệp ${index + 1}/${files.length}: ${file.name}`);
+          await uploadResumable(file, path, index + 1, files.length);
+          uploaded.push({ path, name: file.name, kind });
+          continue;
+        }
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          setUploadProgress(`Đang tải tệp ${index + 1}/${files.length}: ${file.name}${attempt > 1 ? ' (thử lại)' : ''}`);
+          try {
+            const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false });
+            if (uploadError) {
+              if (attempt > 1 && 'statusCode' in uploadError && String(uploadError.statusCode) === '409') break;
+              throw uploadError;
+            }
+            break;
+          } catch (uploadError) {
+            const networkFailure = uploadError instanceof Error && /failed to fetch|networkerror|network request failed/i.test(uploadError.message);
+            if (!networkFailure || attempt === 2) throw uploadError;
+            await new Promise((resolve) => setTimeout(resolve, 1200));
+          }
+        }
         uploaded.push({ path, name: file.name, kind });
       }
       return uploaded;
@@ -159,8 +205,8 @@ export const StudentHomework: React.FC<Props> = ({ currentUser, assignments, onS
       if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded.map((item) => item.path));
       const failure = submitError as { message?: string; details?: string; hint?: string; code?: string } | null;
       const reason = failure?.message || (submitError instanceof Error ? submitError.message : String(submitError));
-      setError(`Không thể nộp bài: ${reason}${failure?.code ? ` (mã ${failure.code})` : ''}${failure?.details ? ` — ${failure.details}` : ''}. Đáp án đã lưu nháp, bạn có thể thử lại sau.`);
-    } finally { setBusy(false); }
+      setError(`Không thể nộp bài: ${reason}${failure?.code ? ` (mã ${failure.code})` : ''}${failure?.details ? ` — ${failure.details}` : ''}. ${selectedFiles.length ? 'File video/ảnh chưa được lưu nháp; vui lòng chọn lại nếu tải trang.' : 'Đáp án văn bản đã lưu nháp, bạn có thể thử lại sau.'}`);
+    } finally { setBusy(false); setUploadProgress(''); }
   };
 
   const fileInput = (kind: 'SGK' | 'VO_ME') => (
@@ -182,6 +228,7 @@ export const StudentHomework: React.FC<Props> = ({ currentUser, assignments, onS
         <span className="rounded-lg bg-surface-container px-3 py-2 text-sm">Học viên: <strong>{currentUser.name}</strong> ({currentUser.id})</span>
       </header>
       {error && <p role="status" className="p-3 rounded-lg bg-surface-container text-sm">{error}</p>}
+      {uploadProgress && <p role="status" className="p-3 rounded-lg bg-purple-50 text-sm text-purple-900">{uploadProgress}</p>}
       {loading && <p>Đang tải bài đã nộp...</p>}
       {!selectedSession ? (
         <>
