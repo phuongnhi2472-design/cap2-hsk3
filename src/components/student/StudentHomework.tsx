@@ -126,7 +126,9 @@ export const StudentHomework: React.FC<Props> = ({ currentUser, assignments, onS
         if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name} vượt quá 50 MB.`);
         const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
         const path = `${currentUser.supabaseId}/${crypto.randomUUID()}-${safeName}`;
-        if (file.size > 6 * 1024 * 1024) {
+        // Video uploads use resumable transfers even below 6 MB: the regular
+        // Storage request can fail on an unstable connection for small MP4s.
+        if (kind.startsWith('DOAN_') || file.size > 6 * 1024 * 1024) {
           setUploadProgress(`Đang tải tệp ${index + 1}/${files.length}: ${file.name}`);
           await uploadResumable(file, path, index + 1, files.length);
           uploaded.push({ path, name: file.name, kind });
