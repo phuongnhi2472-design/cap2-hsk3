@@ -813,61 +813,6 @@ export const StudentProfileGoals: React.FC<StudentProfileGoalsProps> = ({
             </form>
           </section>
 
-          {/* Teacher Recommendation Note */}
-          <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md border border-surface-container-high/60">
-            <div className="flex items-center gap-space-sm">
-              <span className="material-symbols-outlined text-secondary text-[20px]">lightbulb</span>
-              <h3 className="font-headline-sm text-headline-sm text-primary font-bold">
-                Lời khuyên điều chỉnh từ Cô Quỳnh Anh
-              </h3>
-            </div>
-            <div className="p-space-md rounded-xl bg-surface-container-high/40 flex flex-col gap-space-xs border border-surface-container-high/60">
-              <div className="flex items-center justify-between">
-                <span className="font-label-md text-label-md text-primary font-semibold">
-                  Chiến thuật cán mốc 270+
-                </span>
-                <span className="font-label-sm text-label-sm text-secondary">Tuần học thứ 8</span>
-              </div>
-              <p className="font-body-md text-body-md text-on-surface leading-relaxed">
-                "Minh An có nền tảng phản xạ nghe rất tốt (đạt 92/100). Trong 90 phút tự học mỗi tối từ 19:00 - 20:30,
-                em nên phân bổ cụ thể: <strong>30 phút đầu</strong> viết chữ Hán và ôn từ vựng trên flashcard;{' '}
-                <strong>40 phút giữa</strong> giải 1 bài đọc hiểu HSK3; và <strong>20 phút cuối</strong> luyện đặt
-                câu với các hư từ hay nhầm lẫn như <em>把 (bǎ)</em>, <em>被 (bèi)</em>. Tiến độ hiện tại đang rất đúng
-                hướng thi vào tháng 12!"
-              </p>
-            </div>
-
-            {/* Visual Study Distribution Breakdown */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs">
-              <div className="p-space-md bg-surface-container-low rounded-xl flex items-center gap-space-sm border border-surface-container-high/60">
-                <div className="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center font-bold">
-                  <span className="material-symbols-outlined text-[20px]">edit_note</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-label-sm text-label-sm text-secondary">30 phút</span>
-                  <span className="font-label-md text-label-md text-primary font-semibold">Viết & Từ vựng</span>
-                </div>
-              </div>
-              <div className="p-space-md bg-surface-container-low rounded-xl flex items-center gap-space-sm border border-surface-container-high/60">
-                <div className="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center font-bold">
-                  <span className="material-symbols-outlined text-[20px]">auto_stories</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-label-sm text-label-sm text-secondary">40 phút</span>
-                  <span className="font-label-md text-label-md text-primary font-semibold">Đọc hiểu & Đề</span>
-                </div>
-              </div>
-              <div className="p-space-md bg-surface-container-low rounded-xl flex items-center gap-space-sm border border-surface-container-high/60">
-                <div className="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center font-bold">
-                  <span className="material-symbols-outlined text-[20px]">record_voice_over</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-label-sm text-label-sm text-secondary">20 phút</span>
-                  <span className="font-label-md text-label-md text-primary font-semibold">Ngữ pháp & Nói</span>
-                </div>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>
