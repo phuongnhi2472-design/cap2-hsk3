@@ -38,6 +38,7 @@ import { StudentHomework } from './components/student/StudentHomework';
 import { StudentResultsFeedback } from './components/student/StudentResultsFeedback';
 import { StudentInquiries } from './components/student/StudentInquiries';
 import { StudentSupportPlan as StudentSupportPlanView } from './components/student/StudentSupportPlan';
+import { SupportWorkflow } from './components/support/SupportWorkflow';
 import { VocabFlashcards } from './components/vocab/VocabFlashcards';
 
 // Admin screens
@@ -1214,22 +1215,11 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
               )}
 
               {normalizedTab === 'hoc_vien_phan_hoi' && (
-                <StudentInquiries
-                  inquiries={inquiries}
-                  currentUser={currentUser}
-                  sessions={sessions}
-                  onAddInquiry={handleAddInquiry}
-                  onEditInquiry={handleEditInquiry}
-                  onDeleteInquiry={handleDeleteInquiry}
-                  onNavigatePlan={() => setCurrentTab('hoc_vien_ke_hoach')}
-                />
+                <SupportWorkflow user={currentUser} accounts={accounts} sessions={sessions} onNavigatePlan={() => setCurrentTab('hoc_vien_ke_hoach')} view="inquiries" />
               )}
 
               {normalizedTab === 'hoc_vien_ke_hoach' && (
-                <StudentSupportPlanView
-                  plan={supportPlan}
-                  onPlanReported={handlePlanReported}
-                />
+                <SupportWorkflow user={currentUser} accounts={accounts} view="plans" />
               )}
             </>
           )}
@@ -1298,7 +1288,10 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
                 normalizedTab !== 'giao_vien_buoi_hoc_tai_lieu' &&
                 normalizedTab !== 'giao_vien_lop_hoc' &&
                 normalizedTab !== 'giao_vien_tu_vung' &&
-                normalizedTab !== 'giao_vien_cham_bai' && (
+                normalizedTab !== 'giao_vien_cham_bai' &&
+                normalizedTab !== 'giao_vien_phan_hoi' &&
+                normalizedTab !== 'giao_vien_ke_hoach_bo_tro' &&
+                normalizedTab !== 'giao_vien_theo_doi_canh_bao' && (
                   <TeacherManagement
                     currentTab={currentTab}
                     assignments={assignments}
@@ -1312,6 +1305,8 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
                     onUpdateLessonsData={setLessonsData}
                   />
                 )}
+              {normalizedTab === 'giao_vien_phan_hoi' && <SupportWorkflow user={currentUser} accounts={accounts} view="inquiries" />}
+              {(normalizedTab === 'giao_vien_ke_hoach_bo_tro' || normalizedTab === 'giao_vien_theo_doi_canh_bao') && <SupportWorkflow user={currentUser} accounts={accounts} view="plans" />}
             </>
           )}
 
@@ -1365,6 +1360,7 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
                   attendanceRecords={attendanceRecords}
                 />
               )}
+              {normalizedTab === 'quan_ly_duyet_ho_tro' && <SupportWorkflow user={currentUser} accounts={accounts} view="plans" />}
             </>
           )}
         </main>

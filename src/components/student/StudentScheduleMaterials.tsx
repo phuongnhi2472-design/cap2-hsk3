@@ -25,6 +25,7 @@ export const StudentScheduleMaterials: React.FC<StudentScheduleMaterialsProps> =
       onDeleteAttendance={() => {}}
       assignments={assignments}
       onAddAssignment={async () => {}}
+      onDeleteAssignment={async () => { throw new Error('Học viên không có quyền xóa bài tập.'); }}
     />
 
       {/* Exclusive Learning Repository (Khung Tài Liệu Độc Quyền) */}

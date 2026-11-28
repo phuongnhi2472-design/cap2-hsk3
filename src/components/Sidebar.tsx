@@ -33,6 +33,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, currentTab, onTabChange 
             label: 'Báo cáo tổng hợp',
             icon: 'bar_chart',
           },
+          {
+            id: 'quan_ly_duyet_ho_tro',
+            label: 'Duyệt kế hoạch hỗ trợ',
+            icon: 'fact_check',
+          },
         ],
       };
     }

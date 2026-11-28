@@ -5,9 +5,9 @@ interface StudentInquiriesProps {
   inquiries: StudentInquiry[];
   currentUser: UserAccount;
   sessions: LessonSession[];
-  onAddInquiry: (inquiry: StudentInquiry) => void;
-  onEditInquiry?: (id: string, updated: Partial<StudentInquiry>) => void;
-  onDeleteInquiry?: (id: string) => void;
+  onAddInquiry: (inquiry: StudentInquiry) => void | Promise<void>;
+  onEditInquiry?: (id: string, updated: Partial<StudentInquiry>) => void | Promise<void>;
+  onDeleteInquiry?: (id: string) => void | Promise<void>;
   onNavigatePlan: () => void;
 }
 
@@ -86,7 +86,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!topicContext || !ticketTitle.trim() || !ticketDesc.trim()) return;
 
@@ -102,7 +102,8 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
       status: 'WAITING_TEACHER',
     };
 
-    onAddInquiry(newInquiry);
+    try { await onAddInquiry(newInquiry); }
+    catch (error) { alert(`Không gửi được phản hồi: ${error instanceof Error ? error.message : 'Lỗi lưu dữ liệu'}`); return; }
     setTicketTitle('');
     setTicketDesc('');
     setRecordedAudioFile(null);
@@ -124,7 +125,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
   };
 
   // Save Edit
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingInquiry) return;
     if (!editTicketTitle.trim() || !editTicketDesc.trim()) {
@@ -133,12 +134,12 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
     }
 
     if (onEditInquiry) {
-      onEditInquiry(editingInquiry.id, {
+      try { await onEditInquiry(editingInquiry.id, {
         topicContext: editTopicContext.trim(),
         title: editTicketTitle.trim(),
         studentQuestion: editTicketDesc.trim(),
         studentAskedAt: `${editingInquiry.studentAskedAt} (Đã sửa)`,
-      });
+      }); } catch (error) { alert(`Không sửa được phản hồi: ${error instanceof Error ? error.message : 'Lỗi lưu dữ liệu'}`); return; }
     }
 
     setEditingInquiry(null);
@@ -155,10 +156,11 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
   };
 
   // Confirm Delete
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deletingInquiry) return;
     if (onDeleteInquiry) {
-      onDeleteInquiry(deletingInquiry.id);
+      try { await onDeleteInquiry(deletingInquiry.id); }
+      catch (error) { alert(`Không xóa được phản hồi: ${error instanceof Error ? error.message : 'Lỗi lưu dữ liệu'}`); return; }
     }
     const deletedTitle = deletingInquiry.title;
     setDeletingInquiry(null);
