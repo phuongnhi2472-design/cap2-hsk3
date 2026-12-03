@@ -26,6 +26,9 @@ interface TeacherOverviewProps {
 
 type SubmissionRow = { id: string; assignment_id: string; student_id: string; status: string; total_score: number | null };
 type AttendanceRow = { lesson_id: string; student_id: string; status: string };
+type SupportRequestRow = { id: string; status: string };
+type SupportPlanRow = { id: string; request_id: string; status: string; outcome: string | null };
+type SupportReportRow = { plan_id: string };
 
 export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
   onNavigateTab,
@@ -37,6 +40,10 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
 }) => {
   const [submissions, setSubmissions] = useState<SubmissionRow[]>([]);
   const [attendanceRows, setAttendanceRows] = useState<AttendanceRow[]>([]);
+  const [supportRequests, setSupportRequests] = useState<SupportRequestRow[]>([]);
+  const [supportPlans, setSupportPlans] = useState<SupportPlanRow[]>([]);
+  const [supportReports, setSupportReports] = useState<SupportReportRow[]>([]);
+  const [supportError, setSupportError] = useState('');
   const [dataError, setDataError] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedYearMonth, setSelectedYearMonth] = useState<string>(() =>
@@ -47,14 +54,21 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const [submissionResult, attendanceResult] = await Promise.all([
+      const [submissionResult, attendanceResult, requestResult, planResult, reportResult] = await Promise.all([
         supabase.from('submissions').select('id, assignment_id, student_id, status, total_score'),
         supabase.from('attendance').select('lesson_id, student_id, status'),
+        supabase.from('support_requests').select('id, status'),
+        supabase.from('support_workflow_plans').select('id, request_id, status, outcome'),
+        supabase.from('support_reports').select('plan_id'),
       ]);
       if (!active) return;
       setDataError([submissionResult.error?.message, attendanceResult.error?.message].filter(Boolean).join(' · '));
       if (!submissionResult.error) setSubmissions((submissionResult.data || []) as SubmissionRow[]);
       if (!attendanceResult.error) setAttendanceRows((attendanceResult.data || []) as AttendanceRow[]);
+      setSupportError([requestResult.error?.message, planResult.error?.message, reportResult.error?.message].filter(Boolean).join(' · '));
+      if (!requestResult.error) setSupportRequests((requestResult.data || []) as SupportRequestRow[]);
+      if (!planResult.error) setSupportPlans((planResult.data || []) as SupportPlanRow[]);
+      if (!reportResult.error) setSupportReports((reportResult.data || []) as SupportReportRow[]);
       setLoading(false);
     };
     void load();
@@ -99,12 +113,29 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
   const assignmentIds = new Set(assignments.map((assignment) => assignment.id));
   const pendingAssignments = submissions.filter((row) => assignmentIds.has(row.assignment_id) &&
     ['SUBMITTED', 'PENDING_REVIEW', 'NEEDS_REVISION'].includes(row.status));
-  const unansweredInquiries = inquiries.filter((i) => i.status === 'WAITING_TEACHER');
+  const unansweredCount = supportRequests.filter((request) => request.status === 'WAITING').length;
+  const respondedRequestCount = supportRequests.filter((request) =>
+    request.status === 'ANSWERED' || request.status === 'PLAN_NEEDED'
+  ).length;
+  const responseRate = supportRequests.length
+    ? `${(respondedRequestCount / supportRequests.length * 100).toFixed(1)}%`
+    : null;
+  const submittedPlanIds = new Set(supportReports.map((report) => report.plan_id));
+  const awaitingEvaluationCount = supportPlans.filter((plan) => plan.status === 'ACTIVE' && submittedPlanIds.has(plan.id)).length;
+  const evaluatedPlanCount = supportPlans.filter((plan) =>
+    submittedPlanIds.has(plan.id) && (plan.outcome === 'MET' || plan.outcome === 'NOT_MET')
+  ).length;
+  // Đã đánh giá sẽ không còn ở trạng thái chờ, nên giữ cả hai nhóm trong mẫu số.
+  const plansToEvaluateCount = awaitingEvaluationCount + evaluatedPlanCount;
+  const evaluationRate = plansToEvaluateCount
+    ? `${(evaluatedPlanCount / plansToEvaluateCount * 100).toFixed(1)}%`
+    : null;
 
   return (
     <div className="flex flex-col w-full gap-space-lg">
       {loading && <p role="status" className="rounded-lg bg-surface-container p-3">Đang tải số liệu lớp học...</p>}
       {dataError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">Không thể tải đủ số liệu: {dataError}</p>}
+      {supportError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">Không thể tải số liệu hỗ trợ: {supportError}</p>}
 
       {/* Top Welcome Banner Matching Image 19 & 20 */}
       <section className="relative w-full rounded-xl bg-surface-container-lowest p-space-lg shadow-sm overflow-hidden border border-surface-container">
@@ -232,7 +263,7 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
           </div>
 
           {/* Card 3: Tỷ lệ học viên nộp đủ bài (Rule 6) */}
-          <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-surface-container flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-surface-container flex flex-col hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <span className="font-label-sm text-label-sm text-secondary uppercase tracking-wider">
@@ -246,36 +277,34 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
                 <span className="material-symbols-outlined text-[22px]">task_alt</span>
               </div>
             </div>
-            <div className="mt-space-md flex items-baseline justify-between">
-              <span className="font-display-lg text-display-lg text-primary font-bold">
+            <div className="mt-auto pt-space-md flex items-baseline justify-between gap-2">
+              <span className={`${dueAssignments.length ? 'font-display-lg text-display-lg' : 'text-xl'} text-primary font-bold`}>
                 {completionResult.displayRate}
               </span>
-              <span className="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-                {completionResult.subText}
-              </span>
+              {dueAssignments.length > 0 && <span className="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">{completionResult.subText}</span>}
             </div>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs text-on-surface-variant truncate">
+            <div className="mt-2 flex items-center justify-between gap-2 min-h-6">
+              <span className="text-xs text-on-surface-variant min-w-0 flex-1 leading-snug">
                 {completionResult.subText}
               </span>
               {completionResult.bCount > 0 ? (
                 <button
                   type="button"
                   onClick={() => setShowMissingModal(true)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold cursor-pointer transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                   title="Bấm để xem danh sách học viên còn thiếu bài"
                 >
                   <span className="material-symbols-outlined text-[14px]">visibility</span>
-                  <span>{completionResult.missingText}</span>
+                  <span>{completionResult.bCount} còn thiếu bài</span>
                 </button>
-              ) : (
+              ) : dueAssignments.length > 0 ? (
                 <span className="text-[11px] text-emerald-700 font-semibold">Nộp đủ toàn bộ</span>
-              )}
+              ) : null}
             </div>
           </div>
 
           {/* Card 4: Điểm SBT trung bình trên 300 (Rule 7) */}
-          <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-surface-container flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-surface-container flex flex-col hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <span className="font-label-sm text-label-sm text-secondary uppercase tracking-wider">
@@ -289,16 +318,16 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
                 <span className="material-symbols-outlined text-[22px]">score</span>
               </div>
             </div>
-            <div className="mt-space-md flex items-baseline justify-between">
-              <span className="font-display-lg text-display-lg text-primary font-bold">
+            <div className="mt-auto pt-space-md flex items-baseline justify-between gap-2">
+              <span className={`${gradedSbt.length ? 'font-display-lg text-display-lg' : 'text-xl'} text-primary font-bold`}>
                 {sbtResult.displayScore}
               </span>
               <span className="px-2 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
                 / 300 điểm
               </span>
             </div>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs text-on-surface-variant truncate">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 min-h-6">
+              <span className="text-xs text-on-surface-variant min-w-0">
                 {sbtResult.gradedCount > 0
                   ? `Tính trên ${sbtResult.gradedCount} bài đã chấm`
                   : sbtResult.subText}
@@ -317,9 +346,7 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
       <section className="flex flex-col gap-space-sm">
         <div>
           <h2 className="font-headline-md text-headline-md text-primary">Việc cần xử lý ngay</h2>
-          <p className="font-body-md text-body-md text-secondary">
-            Các tác vụ giảng dạy ưu tiên cao cần phản hồi và điều hướng xử lý trong ca trực
-          </p>
+          <p className="font-body-md text-body-md text-secondary">Các tác vụ đang chờ xử lý, tính trên dữ liệu hiện tại của lớp (không giới hạn theo tháng đã chọn).</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
           {/* Action 1: Cần chấm bài */}
@@ -409,15 +436,19 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
             </div>
             <div className="mt-space-md flex items-baseline justify-between">
               <span className="font-display-lg text-display-lg text-primary font-bold">
-                {unansweredInquiries.length ? unansweredInquiries.length : '—'}
+                {supportError ? '—' : unansweredCount}
               </span>
               <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
                 câu hỏi
               </span>
             </div>
             <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
-              {unansweredInquiries.length ? `${unansweredInquiries.length} câu hỏi trên thiết bị này` : 'Phản hồi chưa được đồng bộ giữa các thiết bị'}
+              {supportError ? 'Không tải được phản hồi' : unansweredCount ? `${unansweredCount} khó khăn đang chờ giáo viên phản hồi` : 'Không có khó khăn mới chờ phản hồi'}
             </p>
+            {!supportError && <p className="mt-1 text-xs text-on-surface-variant">
+              Tỷ lệ trường hợp đã được xem xét: <strong className="text-primary">{responseRate ?? 'Chưa có dữ liệu'}</strong>
+              {responseRate !== null && ` (${respondedRequestCount}/${supportRequests.length})`}
+            </p>}
             <div className="mt-space-md pt-space-xs border-t border-surface-container">
               <button
                 type="button"
@@ -445,17 +476,21 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
             </div>
             <div className="mt-space-md flex items-baseline justify-between">
               <span className="font-display-lg text-display-lg text-on-tertiary-container font-bold">
-                {supportPlan && supportPlan.id && supportPlan.status === 'PENDING_REVIEW' ? 1 : '—'}
+                {supportError ? '—' : awaitingEvaluationCount}
               </span>
               <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
                 kế hoạch
               </span>
             </div>
             <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
-              {supportPlan && supportPlan.id && supportPlan.status === 'PENDING_REVIEW'
-                ? 'Học viên đã nộp báo cáo hoàn thành kế hoạch'
-                : 'Kế hoạch chưa được đồng bộ giữa các thiết bị'}
+              {supportError ? 'Không tải được kế hoạch hỗ trợ' : awaitingEvaluationCount
+                ? `${awaitingEvaluationCount} kế hoạch có bài làm hoặc báo cáo, chờ đánh giá`
+                : 'Chưa có kế hoạch nào chờ đánh giá lại'}
             </p>
+            {!supportError && <p className="mt-1 text-xs text-on-surface-variant">
+              Tỷ lệ kế hoạch chờ đánh giá đã được đánh giá lại: <strong className="text-on-tertiary-container">{evaluationRate ?? 'Chưa có dữ liệu'}</strong>
+              {evaluationRate !== null && ` (${evaluatedPlanCount}/${plansToEvaluateCount})`}
+            </p>}
             <div className="mt-space-md pt-space-xs border-t border-surface-container">
               <button
                 type="button"

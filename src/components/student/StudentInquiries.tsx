@@ -213,7 +213,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="font-label-sm text-label-sm text-secondary font-semibold">
-                Đã gửi & Giải quyết
+                Giáo viên đã phản hồi
               </span>
               <span className="font-headline-sm text-headline-sm text-primary font-bold">
                 {resolvedCount} / {inquiries.length}{' '}
@@ -492,7 +492,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
                     : 'text-secondary hover:text-primary'
                 }`}
               >
-                Đã giải quyết ({resolvedCount})
+                Giáo viên đã phản hồi ({resolvedCount})
               </button>
               <button
                 type="button"
@@ -503,7 +503,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
                     : 'text-secondary hover:text-primary'
                 }`}
               >
-                Đang hỗ trợ ({waitingCount})
+                Chờ giáo viên ({waitingCount})
               </button>
             </div>
           </div>
@@ -557,7 +557,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
                               check_circle
                             </span>
                             <span className="font-label-sm text-label-sm font-semibold text-primary">
-                              Đã giải quyết
+                              Giáo viên đã phản hồi
                             </span>
                           </div>
                         ) : (
@@ -637,7 +637,7 @@ export const StudentInquiries: React.FC<StudentInquiriesProps> = ({
                             </div>
                           </div>
                           <span className="font-label-sm text-label-sm text-on-tertiary-container font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[16px]">verified</span> Giải pháp hoàn chỉnh
+                            <span className="material-symbols-outlined text-[16px]">verified</span> Giáo viên đã phản hồi
                           </span>
                         </div>
 

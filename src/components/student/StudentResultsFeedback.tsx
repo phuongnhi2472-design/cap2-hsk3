@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   HomeworkAssignment,
   UserAccount,
-  LessonGradingItem,
   LessonSession,
   VocabDeck,
 } from '../../types';
-import { calculateSbtAverage } from '../../utils/assignmentHelpers';
+import { supabase } from '../../lib/supabase';
 
 interface StudentResultsFeedbackProps {
-  gradedAssignments?: HomeworkAssignment[];
+  assignments?: HomeworkAssignment[];
   currentUser?: UserAccount;
-  lessonsData?: LessonGradingItem[];
   attendanceRecords?: Record<string, Record<string | number, boolean | string>>;
   sessions?: LessonSession[];
   masteredWordIds?: Set<string>;
@@ -19,9 +17,8 @@ interface StudentResultsFeedbackProps {
 }
 
 export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
-  gradedAssignments = [],
+  assignments = [],
   currentUser,
-  lessonsData = [],
   attendanceRecords = {},
   sessions = [],
   masteredWordIds = new Set<string>(),
@@ -29,71 +26,49 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
 }) => {
   const studentId = currentUser?.id || 'HV0001';
 
-  // 1. Dynamic SBT Average Calculation (from both lessonsData and gradedAssignments)
-  const sbtScores: number[] = [];
-
-  lessonsData.forEach((les) => {
-    const st = les.students.find((s) => s.studentId === studentId);
-    if (st && st.sbt.submitted && st.sbt.isGraded && typeof st.sbt.totalScore === 'number') {
-      sbtScores.push(st.sbt.totalScore);
+  type Submission = { assignment_id: string; status: string; total_score: number | null; feedback: string | null; submitted_at: string | null };
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [resultsLoading, setResultsLoading] = useState(true);
+  const [resultsError, setResultsError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setSubmissions([]);
+    setResultsError('');
+    if (!currentUser?.supabaseId) {
+      setResultsLoading(false);
+      setResultsError('Tài khoản học viên chưa liên kết dữ liệu bài nộp.');
+      return;
     }
-  });
+    setResultsLoading(true);
+    void supabase.from('submissions')
+      .select('assignment_id,status,total_score,feedback,submitted_at')
+      .eq('student_id', currentUser.supabaseId)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setResultsError('Không tải được kết quả bài tập: ' + error.message);
+        else setSubmissions((data || []) as Submission[]);
+        setResultsLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser?.supabaseId]);
 
-  gradedAssignments.forEach((a) => {
-    if (
-      a.type === 'SBT' &&
-      a.sbtGradeResult?.isFullyGraded &&
-      !a.isLegacyUnmigrated &&
-      typeof a.sbtGradeResult.totalScore === 'number'
-    ) {
-      sbtScores.push(a.sbtGradeResult.totalScore);
-    }
-  });
-
+  const assignmentById = new Map(assignments.map((item) => [item.id, item]));
+  const sbtScores = submissions.filter((row) => row.status === 'GRADED' && row.total_score !== null &&
+    assignmentById.get(row.assignment_id)?.type === 'SBT').map((row) => Number(row.total_score));
   const gradedSbtCount = sbtScores.length;
-  const sbtAverageScore =
-    gradedSbtCount > 0
-      ? Math.round((sbtScores.reduce((sum, v) => sum + v, 0) / gradedSbtCount) * 10) / 10
-      : null;
+  const sbtAverageScore = gradedSbtCount
+    ? Math.round(sbtScores.reduce((sum, score) => sum + score, 0) / gradedSbtCount * 10) / 10
+    : null;
+  const videoSubmissions = submissions.filter((row) => assignmentById.get(row.assignment_id)?.type === 'HOI_THOAI');
+  const sgkSubmissions = submissions.filter((row) => assignmentById.get(row.assignment_id)?.type === 'SGK');
+  const gradedVideos = videoSubmissions.filter((row) => row.status === 'GRADED');
+  const gradedSgk = sgkSubmissions.filter((row) => row.status === 'GRADED');
 
-  // 2. Dynamic Pinyin & Pronunciation Score
-  const pinyinScores: number[] = [];
-  lessonsData.forEach((les) => {
-    const st = les.students.find((s) => s.studentId === studentId);
-    if (st && st.video.submitted && (st.video.overallStatus === 'HOAN_THANH' || st.video.comment)) {
-      pinyinScores.push(90);
-    }
-  });
-  gradedAssignments.forEach((a) => {
-    if (a.type === 'HOI_THOAI' && a.status === 'GRADED') {
-      pinyinScores.push(90);
-    }
-  });
-  const pinyinScore =
-    pinyinScores.length > 0
-      ? Math.round(pinyinScores.reduce((a, b) => a + b, 0) / pinyinScores.length)
-      : null;
-
-  // 3. Dynamic Hanzi Score
-  const hanziScores: number[] = [];
-  lessonsData.forEach((les) => {
-    const st = les.students.find((s) => s.studentId === studentId);
-    if (st && st.sgk.submitted && (st.sgk.status === 'HOAN_THANH' || st.sgk.comment)) {
-      hanziScores.push(90);
-    }
-  });
-  const hanziScore =
-    hanziScores.length > 0
-      ? Math.round(hanziScores.reduce((a, b) => a + b, 0) / hanziScores.length)
-      : null;
-
-  // Vocab master count
-  const publishedDecks = vocabDecks.filter((d) => d.isPublished);
-  const totalVocabWords = publishedDecks.reduce((sum, d) => sum + d.words.length, 0);
-  const masteredWordsCount = publishedDecks.reduce(
-    (sum, d) => sum + d.words.filter((w) => masteredWordIds.has(w.id)).length,
-    0
-  );
+  const publishedDecks = vocabDecks.filter((deck) => deck.isPublished);
+  const publishedWords = publishedDecks.flatMap((deck) => deck.words);
+  const totalVocabWords = new Set(publishedWords.map((word) => word.id)).size;
+  const learnedVocabWords = new Set(publishedWords.filter((word) => masteredWordIds.has(word.id)).map((word) => word.id)).size;
+  const learnedVocabRate = totalVocabWords ? Math.round(learnedVocabWords / totalVocabWords * 100) : null;
 
   // 4. Dynamic Attendance Rate from attendanceRecords
   const studentAttRecord = attendanceRecords[studentId] || {};
@@ -118,39 +93,28 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
   const attendancePercent =
     totalAttSessions > 0 ? Math.round((presentSessions / totalAttSessions) * 100) : 0;
 
-  // 5. Dynamic Submission Rate
-  let totalAssignedTasks = 0;
-  let submittedTasks = 0;
-
-  lessonsData.forEach((les) => {
-    const st = les.students.find((s) => s.studentId === studentId);
-    les.tasks
-      .filter((t) => t.isMandatory)
-      .forEach((t) => {
-        totalAssignedTasks++;
-        if (st) {
-          if (t.type === 'SBT' && st.sbt.submitted) submittedTasks++;
-          else if (t.type === 'SGK' && st.sgk.submitted) submittedTasks++;
-          else if (t.type === 'VIDEO_KHOA' && st.video.submitted) submittedTasks++;
-          else if (t.type === 'BO_SUNG' && st.boSung?.submitted) submittedTasks++;
-        }
-      });
-  });
-
-  const submissionRate =
-    totalAssignedTasks > 0 ? Math.round((submittedTasks / totalAssignedTasks) * 100) : null;
+  // Tỷ lệ đã nộp tính từ bài được giao và bài nộp thật của học viên.
+  const assignedIds = new Set(assignments.map((assignment) => assignment.id));
+  const submittedIds = new Set(submissions.filter((row) => assignedIds.has(row.assignment_id)).map((row) => row.assignment_id));
+  const totalAssignedTasks = assignedIds.size;
+  const submittedTasks = submittedIds.size;
+  const submissionRate = totalAssignedTasks && !resultsLoading && !resultsError
+    ? Math.round(submittedTasks / totalAssignedTasks * 100) : null;
 
   // Academic Ranking
-  const hasAcademicData = gradedSbtCount > 0 || totalAttSessions > 0;
+  const hasAcademicData = gradedSbtCount > 0;
   let academicRank = 'Chờ đánh giá';
   if (hasAcademicData) {
     if (sbtAverageScore && sbtAverageScore >= 270) academicRank = 'Xuất sắc (A+)';
     else if (sbtAverageScore && sbtAverageScore >= 240) academicRank = 'Giỏi (A)';
     else if (sbtAverageScore && sbtAverageScore >= 200) academicRank = 'Khá (B)';
-    else academicRank = 'Đang tiến bộ';
+    else academicRank = 'Cần cải thiện';
   }
 
-  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
+  const gradedSubmissions = submissions.filter((row) => row.status === 'GRADED')
+    .map((submission) => ({ submission, assignment: assignmentById.get(submission.assignment_id) }))
+    .filter((entry): entry is { submission: Submission; assignment: HomeworkAssignment } => !!entry.assignment);
+
   const [showCounselingModal, setShowCounselingModal] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState('slot-1');
   const [counselingBooked, setCounselingBooked] = useState(false);
@@ -341,114 +305,47 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
               Chuẩn HSK3
             </span>
           </div>
-          <div className="mt-2 w-full h-8 opacity-70">
-            <svg className="w-full h-full text-secondary" preserveAspectRatio="none" viewBox="0 0 100 24">
-              <path
-                d="M0,18 Q15,16 30,12 T60,8 T85,5 L100,4"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="2.5"
-              ></path>
-              <circle className="fill-primary" cx="100" cy="4" r="3"></circle>
-            </svg>
-          </div>
         </div>
 
-        {/* Metric 2: Pinyin Pronunciation */}
-        <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between border border-surface-container-high/60">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">
-                Chuẩn hóa ngữ âm & Pinyin
-              </span>
-              <div className="flex items-baseline gap-2 mt-1">
-                {pinyinScore !== null ? (
-                  <>
-                    <span className="font-headline-lg text-headline-lg text-primary font-bold">
-                      {pinyinScore}
-                      <span className="font-body-md text-body-md text-outline font-normal">/100</span>
-                    </span>
-                    <span className="font-pinyin-caption text-pinyin-caption text-on-tertiary-container font-bold">
-                      Chuẩn thanh điệu
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-secondary text-headline-md font-medium">Chưa có đánh giá</span>
-                )}
+        {/* Kết quả bài hội thoại/video theo dữ liệu chấm thực tế */}
+        <div className="relative rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between border border-surface-container-high/60">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Bài hội thoại / video</span>
+              <div className="font-headline-lg text-headline-lg text-primary mt-1 font-bold">
+                {resultsLoading ? 'Đang tải...' : resultsError ? 'Chưa tải được' : `${gradedVideos.length}/${videoSubmissions.length} đã chấm`}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
               <span className="material-symbols-outlined text-[22px]">record_voice_over</span>
             </div>
           </div>
-          <div className="mt-3">
-            <div className="flex justify-between items-center text-label-sm font-label-sm text-on-surface-variant mb-1">
-              <span>Độ tròn âm thanh điệu (4 thanh)</span>
-              <span className="font-bold text-primary">{pinyinScore !== null ? `${pinyinScore}%` : 'Chưa đánh giá'}</span>
-            </div>
-            <div className="w-full bg-surface-container rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-tertiary-container h-2 rounded-full transition-all duration-500"
-                style={{ width: `${pinyinScore || 0}%` }}
-              ></div>
-            </div>
-          </div>
-          <div className="mt-3 pt-2 flex items-center justify-between text-label-sm text-label-sm text-secondary font-medium">
-            <span>
-              {pinyinScore !== null
-                ? 'Thanh điệu và ngữ điệu tự nhiên'
-                : 'Chờ giáo viên chấm phát âm qua bài tập ghi âm/video'}
-            </span>
-          </div>
+          <p className="mt-4 text-sm text-secondary">
+            {resultsError || (videoSubmissions.length ? `${videoSubmissions.length - gradedVideos.length} bài còn chờ chấm hoặc cần sửa` : 'Chưa có bài hội thoại/video đã nộp')}
+          </p>
         </div>
 
-        {/* Metric 3: Hanzi Precision */}
-        <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between border border-surface-container-high/60">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">
-                Độ chuẩn xác chữ Hán (Hanzi)
-              </span>
-              <div className="flex items-baseline gap-2 mt-1">
-                {hanziScore !== null ? (
-                  <>
-                    <span className="font-headline-lg text-headline-lg text-primary font-bold">
-                      {hanziScore}
-                      <span className="font-body-md text-body-md text-outline font-normal">/100</span>
-                    </span>
-                    <span className="font-hanzi-body text-hanzi-body text-secondary font-semibold">永 汉 字</span>
-                  </>
-                ) : (
-                  <span className="text-secondary text-headline-md font-medium">Chưa có đánh giá</span>
-                )}
+        {/* Từ vựng đã học từ bộ thẻ được công bố */}
+        <div className="relative rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between border border-surface-container-high/60">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Tỷ lệ từ vựng đã học</span>
+              <div className="font-headline-lg text-headline-lg text-primary mt-1 font-bold">
+                {learnedVocabRate === null ? 'Chưa có dữ liệu' : `${learnedVocabRate}%`}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[22px]">draw</span>
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[22px]">translate</span>
             </div>
           </div>
-          <div className="mt-3">
-            <div className="flex justify-between items-center text-label-sm font-label-sm text-on-surface-variant mb-1">
-              <span>Quy tắc bút thuận & Ô chữ Mễ</span>
-              <span className="font-bold text-primary">{hanziScore !== null ? `${hanziScore}%` : 'Chưa đánh giá'}</span>
+          <div className="mt-4">
+            <div className="flex justify-between gap-2 text-xs text-secondary mb-2">
+              <span>Từ vựng đã học trong bộ thẻ</span>
+              <span className="font-semibold text-primary">{learnedVocabWords}/{totalVocabWords} từ</span>
             </div>
-            <div className="w-full bg-surface-container rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-secondary h-2 rounded-full transition-all duration-500"
-                style={{ width: `${hanziScore || 0}%` }}
-              ></div>
+            <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div className="h-full bg-tertiary-container rounded-full" style={{ width: `${learnedVocabRate ?? 0}%` }} />
             </div>
-          </div>
-          <div className="mt-3 pt-2 flex items-center justify-between text-label-sm text-label-sm text-secondary font-medium">
-            <span>
-              {totalVocabWords > 0
-                ? `Đã nạp: ${masteredWordsCount}/${totalVocabWords} từ vựng`
-                : 'Đã nạp: 0/600 từ vựng'}
-            </span>
-            <span className="text-primary font-semibold">
-              {masteredWordsCount >= 100 ? 'Đạt tiến độ' : 'Đang học'}
-            </span>
           </div>
         </div>
       </div>
@@ -463,7 +360,7 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
               <div className="flex items-center gap-space-sm">
                 <span className="w-2.5 h-6 bg-tertiary-container rounded-full"></span>
                 <h2 className="font-headline-sm text-headline-sm text-primary tracking-tight font-bold">
-                  Đánh giá Định kỳ & Ý thức Học tập
+                  Tình hình học tập
                 </h2>
               </div>
               <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md font-bold flex items-center gap-1.5 shadow-xs border border-surface-container">
@@ -483,7 +380,7 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="font-headline-md text-headline-md text-primary font-bold">
-                    {totalAttSessions > 0 ? `${attendancePercent}%` : '0/0 buổi (0%)'}
+                    {totalAttSessions > 0 ? `${attendancePercent}%` : 'Chưa có dữ liệu'}
                   </span>
                   {totalAttSessions > 0 && (
                     <span className="font-label-sm text-label-sm text-tertiary-container font-semibold">
@@ -507,14 +404,12 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                   </span>
                 </div>
                 <span className="font-body-md text-body-md text-on-surface-variant text-[12px] mt-0.5">
-                  {totalAttSessions > 0
-                    ? 'Chủ động tham gia trả lời câu hỏi'
-                    : 'Giảng viên sẽ ghi nhận qua các buổi học'}
+                  {totalAttSessions > 0 ? 'Chủ động tham gia trả lời câu hỏi' : 'Giảng viên sẽ ghi nhận qua các buổi học'}
                 </span>
               </div>
               <div className="flex flex-col">
                 <span className="font-label-sm text-label-sm text-secondary font-semibold">
-                  Đúng hạn nộp bài
+                  Tỷ lệ bài đã nộp
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="font-headline-md text-headline-md text-primary font-bold">
@@ -524,7 +419,7 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                 <span className="font-body-md text-body-md text-on-surface-variant text-[12px] mt-0.5">
                   {totalAssignedTasks > 0
                     ? `${submittedTasks}/${totalAssignedTasks} bài tập đã nộp`
-                    : 'Chưa có bài tập đến hạn'}
+                    : 'Chưa có bài tập được giao'}
                 </span>
               </div>
             </div>
@@ -542,12 +437,12 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                 </p>
               </div>
               <span className="px-2 py-1 bg-surface-container text-on-surface-variant rounded-md font-label-sm text-label-sm font-semibold">
-                Bài tập đã chấm ({gradedAssignments.length})
+                Bài tập đã chấm ({gradedSubmissions.length})
               </span>
             </div>
 
             <div className="flex flex-col p-space-md gap-space-md">
-              {gradedAssignments.length === 0 ? (
+              {gradedSubmissions.length === 0 ? (
                 <div className="p-space-xl rounded-xl bg-surface-container-low/40 border border-dashed border-surface-container-high text-center flex flex-col items-center justify-center gap-2 py-12">
                   <span className="material-symbols-outlined text-[36px] text-secondary/60">
                     rate_review
@@ -560,10 +455,10 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                   </p>
                 </div>
               ) : (
-                gradedAssignments.map((assignment) => {
+                gradedSubmissions.map(({ assignment, submission }) => {
                   const isSbt = assignment.type === 'SBT';
                   const hasValidScore =
-                    isSbt && assignment.sbtGradeResult?.isFullyGraded && !assignment.isLegacyUnmigrated;
+                    isSbt && submission.total_score !== null;
 
                   return (
                     <div
@@ -600,7 +495,7 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                             hasValidScore ? (
                               <div className="text-right">
                                 <span className="font-headline-md text-headline-md text-primary font-bold">
-                                  {assignment.sbtGradeResult?.totalScore}
+                                  {submission.total_score}
                                 </span>
                                 <span className="font-label-sm text-label-sm text-secondary font-medium">
                                   /300 điểm
@@ -615,31 +510,29 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                             <div className="flex flex-col items-end">
                               <span
                                 className={`px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold ${
-                                  assignment.status === 'COMPLETED'
+                                  submission.status === 'GRADED'
                                     ? 'bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary-fixed-dim'
-                                    : assignment.status === 'NEEDS_REVISION'
+                                    : submission.status === 'NEEDS_REVISION'
                                     ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                     : 'bg-secondary-container text-on-secondary-container'
                                 }`}
                               >
-                                {assignment.status === 'COMPLETED'
+                                {submission.status === 'GRADED'
                                   ? 'Hoàn thành'
-                                  : assignment.status === 'NEEDS_REVISION'
+                                  : submission.status === 'NEEDS_REVISION'
                                   ? 'Cần bổ sung'
                                   : 'Đã nộp'}
                               </span>
                             </div>
                           )}
                           <span className="px-2 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
-                            {assignment.sbtGradeResult?.gradedDate ||
-                              assignment.feedback?.gradedDate ||
-                              'Vừa xong'}
+                            {submission.submitted_at ? `Nộp ${new Date(submission.submitted_at).toLocaleDateString('vi-VN')}` : 'Chưa rõ ngày nộp'}
                           </span>
                         </div>
                       </div>
 
                       {/* Teacher quote box */}
-                      {(assignment.sbtGradeResult?.teacherComment || assignment.feedback) && (
+                      {submission.feedback && (
                         <div className="relative bg-surface-container-lowest p-space-sm rounded-lg flex items-start gap-3 border border-surface-container-high/60">
                           <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 text-[14px] font-bold">
                             QA
@@ -647,17 +540,14 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
                           <div className="flex flex-col pr-2">
                             <div className="flex items-center gap-2">
                               <span className="font-label-md text-label-md text-primary font-bold">
-                                {assignment.sbtGradeResult?.teacherName ||
-                                  assignment.feedback?.teacherName ||
-                                  'Cô Quỳnh Anh'}
+                                Giáo viên chấm bài
                               </span>
                               <span className="font-label-sm text-label-sm text-secondary">
-                                • Giảng viên Chủ nhiệm
+                                • Nhận xét từ bài chấm
                               </span>
                             </div>
                             <p className="font-body-md text-body-md text-on-surface mt-1 leading-relaxed italic text-xs">
-                              "{assignment.sbtGradeResult?.teacherComment ||
-                                assignment.feedback?.comment}"
+                              "{submission.feedback}"
                             </p>
                           </div>
                         </div>
@@ -665,46 +555,10 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
 
                       {/* Tags & Action Buttons */}
                       <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                        {isSbt && hasValidScore ? (
-                          <>
-                            <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">
-                              Trắc nghiệm: {assignment.sbtGradeResult?.mcqScore}/270
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">
-                              Tự luận:{' '}
-                              {Object.values(
-                                assignment.sbtGradeResult?.essayScores || {}
-                              ).reduce((a, b) => a + b, 0)}
-                              /30
-                            </span>
-                          </>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-secondary-container font-medium">
-                            Nhiệm vụ theo dõi hoàn thành & nhận xét chuyên môn
-                          </span>
-                        )}
+                        <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">
+                          {isSbt && hasValidScore ? `Tổng điểm: ${submission.total_score}/300` : 'Đã được giáo viên chấm'}
+                        </span>
 
-                        {assignment.audioFileName && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (playingAudioId === assignment.id) {
-                                setPlayingAudioId(null);
-                              } else {
-                                setPlayingAudioId(assignment.id);
-                                alert(`Đang phát lại bản ghi âm bài nộp ${assignment.code}`);
-                              }
-                            }}
-                            className="ml-auto text-secondary hover:text-primary font-label-sm text-label-sm flex items-center gap-1 font-semibold"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">
-                              {playingAudioId === assignment.id ? 'pause_circle' : 'headphones'}
-                            </span>
-                            <span>
-                              {playingAudioId === assignment.id ? 'Tạm dừng nghe' : 'Nghe lại bài nộp'}
-                            </span>
-                          </button>
-                        )}
                       </div>
                     </div>
                   );

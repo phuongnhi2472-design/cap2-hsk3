@@ -1204,9 +1204,8 @@ const handleSelfPasswordSubmit = async (e: React.FormEvent) => {
 
               {normalizedTab === 'hoc_vien_ket_qua' && (
                 <StudentResultsFeedback
-                  gradedAssignments={gradedAssignments}
+                  assignments={assignments}
                   currentUser={currentUser}
-                  lessonsData={lessonsData}
                   attendanceRecords={attendanceRecords}
                   sessions={sessions}
                   masteredWordIds={masteredWordIds}

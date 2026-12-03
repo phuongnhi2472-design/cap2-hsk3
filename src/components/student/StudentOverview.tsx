@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
 import {
   HomeworkAssignment,
   StudentSupportPlan,
@@ -27,6 +28,25 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
   vocabDecks = [],
   masteredWordIds = new Set<string>(),
 }) => {
+  const [activeSupportPlan, setActiveSupportPlan] = useState<{ title: string; status: string; review_date: string | null } | null>(null);
+  const [supportPlanLoading, setSupportPlanLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    if (!currentUser.supabaseId) { setSupportPlanLoading(false); return; }
+    setSupportPlanLoading(true);
+    void supabase.from('support_workflow_plans')
+      .select('title,status,review_date')
+      .eq('student_id', currentUser.supabaseId)
+      .in('status', ['ACTIVE', 'ADJUSTMENT'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (!error) setActiveSupportPlan(data?.[0] || null);
+        setSupportPlanLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.supabaseId]);
   // 1. Dynamic Sessions statistics (NO capped 24 limit)
   const conductedSessions = sessions.filter(
     (s) => s.isConducted || s.status === 'COMPLETED'
@@ -67,8 +87,42 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
     (s) => !s.isConducted && s.type !== 'CANCELLED' && s.status !== 'COMPLETED'
   );
 
-  // 6. Latest graded assignment for feedback card
-  const latestGraded = assignments.find((a) => a.status === 'GRADED' && a.feedback);
+  type GradedFeedback = {
+    assignment_id: string;
+    status: string;
+    feedback: string | null;
+    total_score: number | null;
+    graded_at: string | null;
+    answers: { grading?: { mcqScore?: number; essayScores?: Record<string, number> } } | null;
+  };
+  const [feedbackRows, setFeedbackRows] = useState<GradedFeedback[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(true);
+  const [feedbackError, setFeedbackError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setFeedbackRows([]);
+    setFeedbackError('');
+    if (!currentUser.supabaseId) {
+      setFeedbackLoading(false);
+      setFeedbackError('Tài khoản chưa liên kết dữ liệu bài nộp.');
+      return;
+    }
+    setFeedbackLoading(true);
+    void supabase.from('submissions')
+      .select('assignment_id,status,feedback,total_score,graded_at,answers')
+      .eq('student_id', currentUser.supabaseId)
+      .eq('status', 'GRADED')
+      .order('graded_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setFeedbackError('Không tải được lời phê: ' + error.message);
+        else setFeedbackRows((data || []) as GradedFeedback[]);
+        setFeedbackLoading(false);
+      });
+    return () => { active = false; };
+  }, [currentUser.supabaseId]);
+  const latestFeedback = feedbackRows.find((row) => row.feedback?.trim());
+  const feedbackAssignment = assignments.find((item) => item.id === latestFeedback?.assignment_id);
 
   // Format date helper
   const formatDateFriendly = (dateStr?: string) => {
@@ -289,11 +343,14 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
             </div>
             <div className="flex flex-col gap-0.5">
               <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                Chưa có kế hoạch hỗ trợ 1-1
+                {activeSupportPlan ? activeSupportPlan.title : supportPlanLoading ? 'Đang tải kế hoạch hỗ trợ...' : 'Chưa có kế hoạch hỗ trợ 1-1'}
               </h3>
               <p className="font-body-md text-body-md text-on-surface-variant">
-                Khi giảng viên thiết lập lộ trình bồi dưỡng phát âm hoặc ngữ pháp riêng cho bạn, kế hoạch sẽ hiển thị tại đây.
+                {activeSupportPlan
+                  ? `${activeSupportPlan.status === 'ADJUSTMENT' ? 'Cần điều chỉnh' : 'Đang thực hiện'}${activeSupportPlan.review_date ? ` · Đánh giá lại: ${formatDateFriendly(activeSupportPlan.review_date)}` : ''}`
+                  : 'Kế hoạch được quản lý phê duyệt sẽ hiển thị tại đây.'}
               </p>
+              {activeSupportPlan && <button type="button" onClick={() => onNavigateTab('hoc_vien_ke_hoach')} className="mt-1 text-left text-sm font-semibold text-primary underline">Xem kế hoạch hỗ trợ</button>}
             </div>
           </div>
 
@@ -357,98 +414,37 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
               </button>
             </div>
 
-            {latestGraded ? (
+            {latestFeedback ? (
               <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md border border-surface-container-high/60">
-                {/* Teacher header badge */}
-                <div className="flex items-center justify-between pb-space-sm border-b border-surface-container-high/60">
-                  <div className="flex items-center gap-space-sm">
-                    <div className="w-11 h-11 rounded-full overflow-hidden bg-primary-container shrink-0 border border-primary/20">
-                      <img
-                        className="w-full h-full object-cover"
-                        alt="Chân dung giáo viên"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFzTbM_hbe3gd0brDnY1tcL1g5upUp9kvllIba-JkfsOTU-f9LkRxN5fscBldsbCPO2V3HtxjPAvcSdyFvJOYIU2GJUrlU2OKXQfgdaZdIG-B-XXyUujbYzIpOeKaKthrqRHYPLimtkq1k8jvKPD9AbQfV6e0dUlU_gawRY-AWWf-XqwrnfV9wHCtY0fOBF8TVQVxGvzpg4dYkYGRzGkpTwoOiPQX7dPB2SyxB0EhSpapnr92FH2S0"
-                      />
-                    </div>
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-label-md text-label-md text-primary font-bold">
-                          {latestGraded.feedback?.teacherName || 'Cô Quỳnh Anh'}
-                        </span>
-                        <span
-                          className="material-symbols-outlined text-tertiary-container text-[16px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          verified
-                        </span>
-                      </div>
-                      <span className="font-label-sm text-label-sm text-secondary">
-                        Chấm bài {latestGraded.code} • {latestGraded.feedback?.gradedDate || 'Mới cập nhật'}
-                      </span>
+                <div className="flex items-center justify-between gap-3 pb-space-sm border-b border-surface-container-high/60">
+                  <div className="flex items-center gap-space-sm min-w-0">
+                    <span className="w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 font-bold">GV</span>
+                    <div className="min-w-0">
+                      <p className="font-label-md text-label-md text-primary font-bold">Nhận xét của giáo viên</p>
+                      <p className="font-label-sm text-label-sm text-secondary">
+                        {feedbackAssignment?.title || 'Bài tập đã chấm'}
+                        {latestFeedback.graded_at ? ` • ${new Date(latestFeedback.graded_at).toLocaleDateString('vi-VN')}` : ''}
+                      </p>
                     </div>
                   </div>
-
-                  {/* Grade display or status badge */}
-                  <div className="flex flex-col items-end">
-                    {latestGraded.type === 'SBT' && latestGraded.sbtGradeResult?.isFullyGraded ? (
-                      <>
-                        <div className="flex items-baseline gap-0.5 px-2.5 py-1 rounded-lg bg-surface-container-high text-primary">
-                          <span className="font-headline-sm text-headline-sm font-bold text-primary">
-                            {latestGraded.sbtGradeResult.totalScore}
-                          </span>
-                          <span className="font-label-sm text-label-sm text-secondary font-medium">/300 điểm</span>
-                        </div>
-                        <span className="font-label-sm text-label-sm text-on-tertiary-container font-semibold mt-0.5">
-                          Đã chấm chuẩn SBT
-                        </span>
-                      </>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary-fixed-dim">
-                        {latestGraded.status === 'COMPLETED' ? 'Hoàn thành' : 'Đã duyệt'}
-                      </span>
-                    )}
-                  </div>
+                  {feedbackAssignment?.type === 'SBT' && latestFeedback.total_score !== null && (
+                    <span className="shrink-0 px-2.5 py-1 rounded-lg bg-surface-container-high text-primary font-bold">
+                      {latestFeedback.total_score}/300
+                    </span>
+                  )}
                 </div>
-
-                {/* Feedback content */}
-                <div className="flex flex-col gap-space-sm">
-                  <div className="p-space-sm rounded-lg bg-surface-container-low text-primary leading-relaxed border border-surface-container-high/60">
-                    <p className="font-body-md text-body-md text-on-surface">
-                      "{latestGraded.sbtGradeResult?.teacherComment ||
-                        latestGraded.feedback?.comment ||
-                        'Học viên làm bài đầy đủ, phát âm chuẩn xác.'}"
-                    </p>
+                <p className="p-space-sm rounded-lg bg-surface-container-low text-on-surface leading-relaxed border border-surface-container-high/60">
+                  “{latestFeedback.feedback}”
+                </p>
+                {feedbackAssignment?.type === 'SBT' && latestFeedback.answers?.grading?.mcqScore !== undefined && (
+                  <div className="text-sm text-secondary">
+                    Trắc nghiệm: {latestFeedback.answers.grading.mcqScore}/270 điểm
+                    {latestFeedback.answers.grading.essayScores && ` • Tự luận: ${Object.values(latestFeedback.answers.grading.essayScores).reduce((sum, score) => sum + Number(score), 0)}/30 điểm`}
                   </div>
-                  <div className="grid grid-cols-2 gap-space-xs pt-space-xs">
-                    <div className="flex flex-col p-space-sm rounded-lg bg-surface-container-low/70">
-                      <span className="font-label-sm text-label-sm text-secondary">
-                        {latestGraded.type === 'SBT' ? 'Phần Trắc nghiệm' : 'Đánh giá phát âm'}
-                      </span>
-                      <span className="font-label-md text-label-md text-on-tertiary-container font-bold">
-                        {latestGraded.type === 'SBT' && latestGraded.sbtGradeResult
-                          ? `${latestGraded.sbtGradeResult.mcqScore}/270 điểm`
-                          : 'Chuẩn âm vị Pinyin'}
-                      </span>
-                    </div>
-                    <div className="flex flex-col p-space-sm rounded-lg bg-surface-container-low/70">
-                      <span className="font-label-sm text-label-sm text-secondary">
-                        {latestGraded.type === 'SBT' ? 'Phần Tự luận' : 'Đánh giá chữ Hán'}
-                      </span>
-                      <span className="font-label-md text-label-md text-primary font-bold">
-                        {latestGraded.type === 'SBT' && latestGraded.sbtGradeResult
-                          ? `${Object.values(latestGraded.sbtGradeResult.essayScores).reduce((a, b) => a + b, 0)}/30 điểm`
-                          : 'Căn tâm ô chữ tốt'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('hoc_vien_ket_qua')}
-                  className="w-full text-center py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center justify-center gap-1 font-semibold"
-                >
-                  <span className="material-symbols-outlined text-[16px]">visibility</span>
-                  <span>Xem chi tiết lời phê & file chữa bài</span>
+                )}
+                <button type="button" onClick={() => onNavigateTab('hoc_vien_ket_qua')}
+                  className="w-full py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md font-semibold">
+                  Xem tất cả nhận xét
                 </button>
               </div>
             ) : (
@@ -457,7 +453,7 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
                   rate_review
                 </span>
                 <p className="font-headline-sm text-headline-sm text-primary font-bold">
-                  Chưa có nhận xét chấm bài
+                  {feedbackLoading ? 'Đang tải nhận xét...' : feedbackError || 'Chưa có nhận xét chấm bài'}
                 </p>
                 <p className="font-body-sm text-body-sm text-secondary max-w-xs">
                   Khi giảng viên chấm bài tập của bạn, lời phê và điểm số chi tiết sẽ hiển thị tại đây.
