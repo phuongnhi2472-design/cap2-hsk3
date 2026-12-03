@@ -1,15 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UserAccount, HomeworkAssignment, LessonSession } from '../../types';
 import {
   calculateMonthlyAttendance,
-  calculateMonthlyAssignmentCompletion,
-  calculateMonthlySbtAverage,
   calculateMonthlySessionStats,
   getMonthDateRange,
   getVietnamCurrentYearMonth,
 } from '../../utils/monthStatsHelper';
-import { INITIAL_LESSON_GRADING_DATA } from '../../data/lessonGradingData';
-import { INITIAL_ATTENDANCE_RECORDS } from '../../data/mockData';
+import { supabase } from '../../lib/supabase';
 import { MonthSelectorBanner } from '../common/MonthSelectorBanner';
 
 interface AdminReportsProps {
@@ -23,7 +20,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
   accounts,
   assignments,
   sessions = [],
-  attendanceRecords = INITIAL_ATTENDANCE_RECORDS,
+  attendanceRecords = {},
 }) => {
   const [selectedCohort, setSelectedCohort] = useState('HSK3-K01');
   const [reportType, setReportType] = useState<'overview' | 'pinyin' | 'attendance'>('overview');
@@ -31,6 +28,29 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
   const [selectedYearMonth, setSelectedYearMonth] = useState<string>(() =>
     getVietnamCurrentYearMonth()
   );
+
+  type Submission = { assignment_id: string; student_id: string; status: string; total_score: number | null };
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [submissionsLoading, setSubmissionsLoading] = useState(true);
+  const [submissionsError, setSubmissionsError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void supabase.from('submissions').select('assignment_id, student_id, status, total_score')
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setSubmissionsError(`Không tải được bài nộp: ${error.message}`);
+        else setSubmissions((data || []) as Submission[]);
+        setSubmissionsLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+  const monthInitialized = useRef(false);
+  useEffect(() => {
+    if (monthInitialized.current || !sessions.length) return;
+    const latest = sessions.filter((session) => session.isConducted && session.type !== 'CANCELLED' && session.type !== 'RESCHEDULED' && /^\d{4}-\d{2}-\d{2}$/.test(session.date))
+      .map((session) => session.date.slice(0, 7)).sort().at(-1);
+    if (latest) { setSelectedYearMonth(latest); monthInitialized.current = true; }
+  }, [sessions]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -50,15 +70,34 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
     attendanceRecords,
     selectedYearMonth
   );
-  const completionResult = calculateMonthlyAssignmentCompletion(
-    INITIAL_LESSON_GRADING_DATA,
-    accounts,
-    selectedYearMonth
-  );
-  const sbtResult = calculateMonthlySbtAverage(
-    INITIAL_LESSON_GRADING_DATA,
-    selectedYearMonth
-  );
+  const dueAssignments = assignments.filter((assignment) => assignment.type !== 'BO_SUNG' &&
+    assignment.dueDate?.startsWith(selectedYearMonth) && assignment.dueDate <= new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date()));
+  const missingStudents = dueAssignments.length ? activeStudents.map((student) => ({
+    studentId: student.id,
+    missingTasks: dueAssignments.filter((assignment) => !submissions.some((row) =>
+      row.student_id === student.supabaseId && row.assignment_id === assignment.id)),
+  })).filter((item) => item.missingTasks.length > 0) : [];
+  const completedStudents = activeStudents.length - missingStudents.length;
+  const completionResult = {
+    displayRate: submissionsLoading ? 'Đang tải...' : submissionsError ? 'Không tải được' : dueAssignments.length && activeStudents.length
+      ? `${(completedStudents / activeStudents.length * 100).toFixed(1)}%` : 'Chưa có bài đến hạn',
+    subText: dueAssignments.length ? `${completedStudents}/${activeStudents.length} học viên nộp đủ` : 'Chưa có bài tập đến hạn trong tháng này',
+  };
+  const sbtIds = new Set(assignments.filter((assignment) => assignment.type === 'SBT' &&
+    assignment.dueDate?.startsWith(selectedYearMonth)).map((assignment) => assignment.id));
+  const gradedSbt = submissions.filter((row) => sbtIds.has(row.assignment_id) && row.status === 'GRADED' && row.total_score !== null);
+  const sbtResult = {
+    average: gradedSbt.length ? gradedSbt.reduce((sum, row) => sum + Number(row.total_score), 0) / gradedSbt.length : null,
+    displayScore: submissionsLoading ? 'Đang tải...' : submissionsError ? 'Không tải được' : gradedSbt.length
+      ? (gradedSbt.reduce((sum, row) => sum + Number(row.total_score), 0) / gradedSbt.length).toFixed(1) : 'Chưa có điểm',
+    gradedCount: gradedSbt.length,
+    pendingCount: submissions.filter((row) => sbtIds.has(row.assignment_id) && row.status !== 'GRADED').length,
+    subText: 'Chưa có bài SBT đã chấm trong tháng',
+  };
+  const conductedInMonth = sessions.filter((session) => session.date.startsWith(selectedYearMonth) && session.isConducted && session.type !== 'CANCELLED' && session.type !== 'RESCHEDULED');
+
 
   return (
     <div className="flex flex-col w-full gap-space-lg">
@@ -69,6 +108,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
         </div>
       )}
 
+      {submissionsError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{submissionsError}</p>}
       {/* Banner */}
       <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-surface-container flex flex-col md:flex-row md:items-center justify-between gap-space-md">
         <div>
@@ -96,17 +136,19 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
           <button
             type="button"
             onClick={() => {
-              const headers = ['Ma_HV', 'Ho_Ten', 'Email', 'Lop', 'Trang_Thai'];
-              const rows = activeStudents.map((st) => [
-                st.id,
-                `"${st.name}"`,
-                st.email,
-                `"${st.className || selectedCohort}"`,
-                st.status === 'ACTIVE' ? 'Dang_hoc' : 'Tam_khoa',
-              ]);
-              const csvContent =
-                '\uFEFF' +
-                [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+              if (submissionsLoading || submissionsError) { showToast("Chưa tải đủ dữ liệu bài nộp để xuất báo cáo."); return; }
+              const headers = ['Ma_HV', 'Ho_Ten', 'Email', 'Bai_den_han', 'Bai_da_nop', 'Diem_SBT_TB_300', 'Buoi_co_mat', 'Buoi_diem_danh'];
+              const rows = activeStudents.map((student) => {
+                const studentRows = submissions.filter((row) => row.student_id === student.supabaseId);
+                const submitted = dueAssignments.filter((assignment) => studentRows.some((row) => row.assignment_id === assignment.id)).length;
+                const scores = studentRows.filter((row) => sbtIds.has(row.assignment_id) && row.status === 'GRADED' && row.total_score !== null);
+                const recorded = conductedInMonth.filter((session) => attendanceRecords[student.id]?.[session.id] !== undefined);
+                const present = recorded.filter((session) => ['PRESENT', 'LATE', 'true'].includes(String(attendanceRecords[student.id]?.[session.id]))).length;
+                return [student.id, student.name, student.email, dueAssignments.length, submitted,
+                  scores.length ? (scores.reduce((sum, row) => sum + Number(row.total_score), 0) / scores.length).toFixed(1) : '',
+                  present, recorded.length].map((value) => `"${String(value).replaceAll('"', '""')}"`);
+              });
+              const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
               const blob = new Blob([csvContent], {
                 type: 'text/csv;charset=utf-8;',
               });
@@ -121,14 +163,12 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               link.click();
               document.body.removeChild(link);
               URL.revokeObjectURL(url);
-              showToast(
-                `Đã xuất báo cáo Excel (${selectedCohort} • ${selectedYearMonth}) thành công!`
-              );
+              showToast(`Đã xuất báo cáo CSV (${selectedCohort} • ${selectedYearMonth}).`);
             }}
             className="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold hover:opacity-95 flex items-center gap-1.5 transition-opacity cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">table_chart</span>
-            <span>Xuất báo cáo Excel</span>
+            <span>Xuất báo cáo CSV</span>
           </button>
         </div>
       </section>
@@ -236,39 +276,34 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                 <th className="py-3 px-4">Mã HV</th>
                 <th className="py-3 px-4">Họ và tên</th>
                 <th className="py-3 px-4">Tình trạng nộp bài</th>
-                <th className="py-3 px-4">Điểm SBT Bài 7 (Thang 300)</th>
+                <th className="py-3 px-4">Điểm SBT trong tháng (Thang 300)</th>
                 <th className="py-3 px-4">Chuyên cần tháng</th>
                 <th className="py-3 px-4">Trạng thái tài khoản</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container">
               {activeStudents.map((st) => {
-                // Find grading record in Bài 7
-                const b7Lesson = INITIAL_LESSON_GRADING_DATA.find((l) => l.lessonNumber === 7);
-                const stGrading = b7Lesson?.students.find((s) => s.studentId === st.id);
-                const sbtScore = stGrading?.sbt.submitted
-                  ? stGrading.sbt.isGraded
-                    ? `${stGrading.sbt.totalScore}/300`
-                    : 'Chờ chấm'
-                  : 'Chưa nộp';
-
-                const missingInfo = completionResult.missingStudents.find(
-                  (m) => m.studentId === st.id
-                );
+                const studentRows = submissions.filter((row) => row.student_id === st.supabaseId);
+                const missingTasks = dueAssignments.filter((assignment) => !studentRows.some((row) => row.assignment_id === assignment.id));
+                const studentSbt = studentRows.filter((row) => sbtIds.has(row.assignment_id) && row.status === 'GRADED' && row.total_score !== null);
+                const sbtScore = submissionsLoading ? 'Đang tải...' : submissionsError ? 'Không tải được' : studentSbt.length
+                  ? `${(studentSbt.reduce((sum, row) => sum + Number(row.total_score), 0) / studentSbt.length).toFixed(1)}/300`
+                  : studentRows.some((row) => sbtIds.has(row.assignment_id)) ? 'Chờ chấm' : 'Chưa có điểm';
+                const recordedSessions = conductedInMonth.filter((session) => attendanceRecords[st.id]?.[session.id] !== undefined);
+                const attended = recordedSessions.filter((session) => ['PRESENT', 'LATE', 'true'].includes(String(attendanceRecords[st.id]?.[session.id]))).length;
+                const attendanceText = recordedSessions.length
+                  ? `${attended}/${recordedSessions.length} buổi (${Math.round(attended / recordedSessions.length * 100)}%)`
+                  : 'Chưa có dữ liệu';
 
                 return (
                   <tr key={st.id} className="hover:bg-surface-container-low/40">
                     <td className="py-3 px-4 font-mono font-bold text-primary">{st.id}</td>
                     <td className="py-3 px-4 font-bold text-primary">{st.name}</td>
                     <td className="py-3 px-4">
-                      {missingInfo ? (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-semibold">
-                          Thiếu {missingInfo.missingTasks.length} bài
-                        </span>
+                      {submissionsLoading ? 'Đang tải...' : submissionsError ? 'Không tải được' : !dueAssignments.length ? 'Chưa có bài đến hạn' : missingTasks.length ? (
+                        <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-semibold">Thiếu {missingTasks.length} bài</span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
-                          Nộp đủ
-                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Nộp đủ</span>
                       )}
                     </td>
                     <td className="py-3 px-4 font-bold text-primary">
@@ -276,7 +311,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                     </td>
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded bg-surface-container text-primary font-medium">
-                        {attendanceResult.rate !== null ? 'Tham gia đủ' : 'Chưa có dữ liệu'}
+                        {attendanceText}
                       </span>
                     </td>
                     <td className="py-3 px-4">

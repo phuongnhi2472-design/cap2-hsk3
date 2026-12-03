@@ -223,7 +223,7 @@ export function calculateMonthlyAttendance(
 
   // Get conducted sessions in this month
   const conductedSessions = sessions.filter(
-    (s) => s.date.startsWith(yearMonth) && s.isConducted === true && s.type !== 'CANCELLED'
+    (s) => s.date.startsWith(yearMonth) && s.isConducted === true && s.type !== 'CANCELLED' && s.type !== 'RESCHEDULED'
   );
 
   if (conductedSessions.length === 0) {

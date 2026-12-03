@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserAccount } from '../../types';
+import { supabase } from '../../lib/supabase';
 
 interface AdminOverviewProps {
   accounts: UserAccount[];
-  sessions?: { status?: string }[];
-  assignments?: { status?: string }[];
+  sessions?: { status?: string; type?: string }[];
+  assignments?: { id: string; status?: string }[];
   onOpenCreateAccount: (role: 'TEACHER' | 'STUDENT') => void;
   onResetPassword: (user: UserAccount) => Promise<string | void>;
   onToggleLock?: (user: UserAccount) => void;
@@ -23,17 +24,43 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<'overview' | 'cohort' | 'accounts'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const [submittedRows, setSubmittedRows] = useState<{ assignment_id: string; student_id: string }[]>([]);
+  const [supportPlanCount, setSupportPlanCount] = useState<number | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
+  const [metricsError, setMetricsError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      supabase.from('submissions').select('assignment_id,student_id'),
+      supabase.from('support_workflow_plans').select('id'),
+    ]).then(([submissionResult, planResult]) => {
+      if (!active) return;
+      const error = submissionResult.error || planResult.error;
+      if (error) setMetricsError('Không tải được chỉ số: ' + error.message);
+      else {
+        setSubmittedRows((submissionResult.data || []) as { assignment_id: string; student_id: string }[]);
+        setSupportPlanCount(planResult.data?.length || 0);
+      }
+      setMetricsLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
   const studentCount = accounts.filter((a) => a.role === 'STUDENT').length;
   const teachers = accounts.filter((a) => a.role === 'TEACHER');
   const teacherCount = teachers.length;
-  const completedSessionsCount = sessions.filter((s) => s.status === 'COMPLETED').length;
+  const completedSessionsCount = sessions.filter((s) => s.status === 'COMPLETED' && s.type !== 'CANCELLED' && s.type !== 'RESCHEDULED').length;
   const totalSessionsTarget = 24;
   const sessionProgressPercent = Math.round((completedSessionsCount / totalSessionsTarget) * 1000) / 10;
-  const gradedOrSubmittedCount = assignments.filter(
-    (a) => a.status === 'GRADED' || a.status === 'PENDING_REVIEW'
-  ).length;
-  const assignmentCompletionPercent =
-    assignments.length > 0 ? Math.round((gradedOrSubmittedCount / assignments.length) * 100) : 0;
+  const activeStudents = accounts.filter((account) => account.role === 'STUDENT' && account.status !== 'LOCKED' && account.supabaseId);
+  const assignedIds = new Set(assignments.map((assignment) => assignment.id));
+  const activeStudentIds = new Set(activeStudents.map((student) => student.supabaseId));
+  const submittedCount = new Set(submittedRows.filter((row) =>
+    assignedIds.has(row.assignment_id) && activeStudentIds.has(row.student_id)
+  ).map((row) => `${row.student_id}:${row.assignment_id}`)).size;
+  const totalAssignmentOpportunities = assignedIds.size * activeStudents.length;
+  const assignmentCompletionPercent = totalAssignmentOpportunities && !metricsLoading && !metricsError
+    ? Math.round(submittedCount / totalAssignmentOpportunities * 100) : 0;
 
   const filteredAccounts = accounts.filter((acc) => {
     const q = searchQuery.toLowerCase();
@@ -212,7 +239,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
             <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between border border-surface-container-high/60">
               <div className="flex items-center justify-between">
                 <span className="font-label-sm text-label-sm text-secondary uppercase font-semibold">
-                  Hoàn Thành Bài Tập
+                  Tỷ Lệ Bài Đã Nộp
                 </span>
                 <span className="w-8 h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed-variant">
                   <span className="material-symbols-outlined text-[18px]">assignment_turned_in</span>
@@ -221,9 +248,9 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               <div className="mt-space-md">
                 <div className="flex items-baseline gap-1">
                   <span className="font-display-lg text-display-lg text-primary font-bold">
-                    {assignmentCompletionPercent}
+                    {metricsLoading ? '…' : metricsError || !totalAssignmentOpportunities ? '—' : assignmentCompletionPercent}
                   </span>
-                  <span className="font-headline-sm text-headline-sm text-secondary font-medium">%</span>
+                  {!metricsLoading && !metricsError && totalAssignmentOpportunities > 0 && <span className="font-headline-sm text-headline-sm text-secondary font-medium">%</span>}
                 </div>
                 <div className="w-full bg-surface-container-high h-1.5 rounded-full mt-space-xs overflow-hidden">
                   <div
@@ -233,7 +260,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 </div>
                 <p className="font-label-sm text-label-sm text-on-surface-variant mt-space-xs flex items-center gap-1 font-semibold text-tertiary-container">
                   <span className="material-symbols-outlined text-[14px]">trending_up</span>
-                  {assignments.length === 0 ? 'Chưa có bài tập' : `${gradedOrSubmittedCount}/${assignments.length} bài đã nộp`}
+                  {metricsError ? 'Không tải được bài nộp' : metricsLoading ? 'Đang tải bài nộp...' : !totalAssignmentOpportunities ? 'Chưa có bài tập hoặc học viên' : `${submittedCount}/${totalAssignmentOpportunities} lượt bài đã nộp`}
                 </p>
               </div>
             </div>
@@ -250,11 +277,11 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               </div>
               <div className="mt-space-md">
                 <div className="flex items-baseline gap-1">
-                  <span className="font-display-lg text-display-lg text-primary font-bold">0</span>
+                  <span className="font-display-lg text-display-lg text-primary font-bold">{metricsLoading ? "…" : metricsError ? "—" : supportPlanCount}</span>
                   <span className="font-body-md text-body-md text-secondary">kế hoạch</span>
                 </div>
                 <div className="flex flex-col gap-0.5 mt-space-xs">
-                  <span className="font-label-sm text-label-sm text-secondary">Chưa có kế hoạch bổ trợ</span>
+                  <span className="font-label-sm text-label-sm text-secondary">{metricsError ? "Không tải được kế hoạch" : metricsLoading ? "Đang tải kế hoạch..." : supportPlanCount ? `${supportPlanCount} kế hoạch đã tạo` : "Chưa có kế hoạch bổ trợ"}</span>
                 </div>
               </div>
             </div>

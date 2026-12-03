@@ -26,8 +26,8 @@ interface TeacherOverviewProps {
 
 type SubmissionRow = { id: string; assignment_id: string; student_id: string; status: string; total_score: number | null };
 type AttendanceRow = { lesson_id: string; student_id: string; status: string };
-type SupportRequestRow = { id: string; status: string };
-type SupportPlanRow = { id: string; request_id: string; status: string; outcome: string | null };
+type SupportRequestRow = { id: string; student_id: string; status: string; created_at: string };
+type SupportPlanRow = { id: string; request_id: string; student_id: string; status: string; outcome: string | null; created_at: string };
 type SupportReportRow = { plan_id: string };
 
 export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
@@ -57,8 +57,8 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
       const [submissionResult, attendanceResult, requestResult, planResult, reportResult] = await Promise.all([
         supabase.from('submissions').select('id, assignment_id, student_id, status, total_score'),
         supabase.from('attendance').select('lesson_id, student_id, status'),
-        supabase.from('support_requests').select('id, status'),
-        supabase.from('support_workflow_plans').select('id, request_id, status, outcome'),
+        supabase.from('support_requests').select('id, student_id, status, created_at'),
+        supabase.from('support_workflow_plans').select('id, request_id, student_id, status, outcome, created_at'),
         supabase.from('support_reports').select('plan_id'),
       ]);
       if (!active) return;
@@ -541,12 +541,30 @@ export const TeacherOverview: React.FC<TeacherOverviewProps> = ({
                 const attendanceSessions = sessions.filter((session) => session.isConducted && session.type !== 'CANCELLED' && session.type !== 'RESCHEDULED');
                 const recorded = attendanceSessions.filter((session) => attendanceRecords[student.id]?.[session.id] !== undefined);
                 const present = recorded.filter((session) => ['PRESENT', 'LATE'].includes(String(attendanceRecords[student.id]?.[session.id]))).length;
+                const studentPlans = supportPlans.filter((plan) => plan.student_id === student.supabaseId)
+                  .sort((a, b) => b.created_at.localeCompare(a.created_at));
+                const studentRequests = supportRequests.filter((request) => request.student_id === student.supabaseId)
+                  .sort((a, b) => b.created_at.localeCompare(a.created_at));
+                const latestPlan = studentPlans[0];
+                const latestRequest = studentRequests[0];
+                const planStatus: Record<string, string> = {
+                  PENDING_APPROVAL: 'Kế hoạch chờ duyệt', REJECTED: 'Kế hoạch cần chỉnh sửa',
+                  ACTIVE: submittedPlanIds.has(latestPlan?.id) ? 'Chờ đánh giá lại' : 'Đang thực hiện hỗ trợ',
+                  COMPLETED: 'Đã hoàn thành hỗ trợ', ADJUSTMENT: 'Cần điều chỉnh hỗ trợ',
+                };
+                const requestStatus: Record<string, string> = {
+                  WAITING: 'Khó khăn chờ phản hồi', ANSWERED: 'Đã phản hồi khó khăn',
+                  PLAN_NEEDED: 'Đang lập kế hoạch hỗ trợ',
+                };
+                const supportStatus = latestPlan && (!latestRequest || latestPlan.created_at >= latestRequest.created_at)
+                  ? planStatus[latestPlan.status] || 'Có kế hoạch hỗ trợ'
+                  : latestRequest ? requestStatus[latestRequest.status] || 'Có yêu cầu hỗ trợ' : 'Chưa có yêu cầu hỗ trợ';
                 return <tr key={student.id} className="hover:bg-surface-container-low/40 transition-colors">
                   <td className="py-3 px-space-md"><div className="flex items-center gap-2"><span className="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs">{student.avatarText || student.name.charAt(0)}</span><div><div className="font-bold text-primary">{student.name} <span className="ml-1 rounded bg-surface-container px-1.5 py-0.5 text-[10px]">{student.id}</span></div><div className="text-secondary text-[11px]">{student.email}</div></div></div></td>
                   <td className="py-3 px-space-md font-semibold">{submitted}/{assignments.length} bài ({assignments.length ? Math.round(submitted / assignments.length * 100) : 0}%)</td>
                   <td className="py-3 px-space-md text-secondary">Chưa có điểm Pinyin</td>
                   <td className="py-3 px-space-md font-semibold">{recorded.length ? `${present}/${recorded.length} buổi (${Math.round(present / recorded.length * 100)}%)` : 'Chưa điểm danh'}</td>
-                  <td className="py-3 px-space-md text-secondary">Chưa có dữ liệu theo học viên</td>
+                  <td className="py-3 px-space-md text-secondary">{supportError ? 'Không tải được dữ liệu hỗ trợ' : loading ? 'Đang tải...' : supportStatus}</td>
                   <td className="py-3 px-space-md text-right"><button type="button" onClick={() => onNavigateTab('giao_vien_cham_bai')} className="rounded bg-surface-container px-2.5 py-1 text-xs font-semibold text-primary hover:bg-surface-container-high">Xem bài nộp</button></td>
                 </tr>;
               })}

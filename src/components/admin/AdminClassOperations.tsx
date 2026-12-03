@@ -86,14 +86,19 @@ export const AdminClassOperations: React.FC<AdminClassOperationsProps> = ({
   const [assignDueDate, setAssignDueDate] = useState('2026-11-10');
   const [assignNote, setAssignNote] = useState('');
 
+  // Buổi gốc đã chuyển lịch không được điểm danh; chọn buổi học ở ngày mới.
+  const attendanceSessions = sessions.filter((session) =>
+    session.type !== 'CANCELLED' && session.type !== 'RESCHEDULED'
+  );
+
   // Selected session for attendance
   const [selectedSessionId, setSelectedSessionId] = useState<string>(
-    sessions[0]?.id || ''
+    attendanceSessions[0]?.id || ''
   );
 
   React.useEffect(() => {
-    if (!selectedSessionId && sessions.length > 0) {
-      setSelectedSessionId(sessions[0].id);
+    if (!attendanceSessions.some((session) => session.id === selectedSessionId)) {
+      setSelectedSessionId(attendanceSessions[0]?.id || '');
     }
   }, [sessions, selectedSessionId]);
 
@@ -303,7 +308,7 @@ export const AdminClassOperations: React.FC<AdminClassOperationsProps> = ({
             </p>
           </div>
 
-          {sessions.length > 0 && (
+          {attendanceSessions.length > 0 && (
             <div className="flex items-center gap-2">
               <label className="font-label-sm text-label-sm text-secondary font-semibold">
                 Buổi điểm danh:
@@ -313,9 +318,9 @@ export const AdminClassOperations: React.FC<AdminClassOperationsProps> = ({
                 onChange={(e) => setSelectedSessionId(e.target.value)}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-high font-label-md text-label-md text-primary font-semibold"
               >
-                {sessions.map((s, idx) => (
+                {attendanceSessions.map((s, idx) => (
                   <option key={s.id} value={s.id}>
-                    Buổi {s.sessionNumber || idx + 1}: {s.title} ({s.date})
+                    Buổi {idx + 1}: {s.title} ({s.date})
                   </option>
                 ))}
               </select>

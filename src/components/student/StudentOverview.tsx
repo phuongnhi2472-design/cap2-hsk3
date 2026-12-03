@@ -49,7 +49,7 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
   }, [currentUser.supabaseId]);
   // 1. Dynamic Sessions statistics (NO capped 24 limit)
   const conductedSessions = sessions.filter(
-    (s) => s.isConducted || s.status === 'COMPLETED'
+    (s) => (s.isConducted || s.status === 'COMPLETED') && s.type !== 'CANCELLED' && s.type !== 'RESCHEDULED'
   );
   const conductedSessionsCount = conductedSessions.length;
 
@@ -84,7 +84,7 @@ export const StudentOverview: React.FC<StudentOverviewProps> = ({
 
   // 5. Dynamic next upcoming session
   const upcomingSession = sessions.find(
-    (s) => !s.isConducted && s.type !== 'CANCELLED' && s.status !== 'COMPLETED'
+    (s) => !s.isConducted && s.type !== 'CANCELLED' && s.type !== 'RESCHEDULED' && s.status !== 'COMPLETED'
   );
 
   type GradedFeedback = {

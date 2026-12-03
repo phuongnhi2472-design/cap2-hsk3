@@ -76,6 +76,7 @@ export const StudentResultsFeedback: React.FC<StudentResultsFeedbackProps> = ({
   let presentSessions = 0;
 
   sessions.forEach((session, idx) => {
+    if (session.type === 'CANCELLED' || session.type === 'RESCHEDULED' || !session.isConducted) return;
     const sessionKey = session.id;
     const sessionNum = idx + 1;
     const attStatus = studentAttRecord[sessionKey] ?? studentAttRecord[sessionNum];
